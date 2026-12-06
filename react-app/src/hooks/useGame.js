@@ -44,14 +44,16 @@ export function useGame({ paused = false } = {}) {
     animTimer.current = setTimeout(() => setAnim(null), 1300);
   }, []);
 
-  // ゲーム開始時（タイトル画面をぬけたとき）のあいさつ
+  // ゲーム開始時（タイトル画面をぬけたとき）のあいさつ。ずかんを閉じたときなどは言わない
+  const greeted = useRef(false);
   useEffect(() => {
-    if (paused) return;
+    if (paused || greeted.current) return;
+    greeted.current = true;
     say(state.form === "egg" ? "たまごがうまれそう…" : "おかえり！");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused]);
 
-  // 1 秒ごとの時間経過（タイトル画面のあいだは止める）
+  // 1 秒ごとの時間経過（タイトル画面・ずかんのあいだは止める）
   useEffect(() => {
     if (paused) return;
     const id = setInterval(() => dispatch({ type: "TICK" }), 1000);

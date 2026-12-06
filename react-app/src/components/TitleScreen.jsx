@@ -5,7 +5,7 @@ import Pet from "./Pet.jsx";
 // 画像が読めないときは文字ロゴを表示する
 const LOGO_SRC = `${import.meta.env.BASE_URL}logo.svg`;
 
-export default function TitleScreen({ state, onStart }) {
+export default function TitleScreen({ state, onStart, onDex }) {
   const [logoFailed, setLogoFailed] = useState(false);
   const hasSave = state.age > 0 && !state.dead;
 
@@ -21,6 +21,7 @@ export default function TitleScreen({ state, onStart }) {
         <Pet form={state.form} size={110} anim="still" className="static" />
       </div>
       <button className="title-start" onClick={onStart}>{hasSave ? "つづきから" : "はじめる"}</button>
+      <button className="title-dex" onClick={onDex}>📖 ずかん</button>
     </div>
   );
 }

@@ -36,11 +36,12 @@ src/
   components/
     Pet.jsx              キャラクターの SVG 描画（形態ごとに JSX で定義）
     StatusBars.jsx       4つのゲージ
-    Overlays.jsx         あそぶミニゲーム / 進化 / ゲームオーバー / ずかん
+    Overlays.jsx         あそぶミニゲーム / 進化 / ゲームオーバー
+    DexPage.jsx          ずかんページ（全画面。タイトル・ゲーム中の両方から開く）
     TitleScreen.jsx      タイトル画面（ロゴは public/logo.svg。差し替え可）
 ```
 
-- タイトル中は `useGame({ paused: true })` で時間停止。バージョン表示は `vite.config.js` の `define` で `package.json` の `version` を `__APP_VERSION__` として埋め込む
+- タイトル中・ずかん表示中は `useGame({ paused: true })` で時間停止（あいさつは最初の開始時だけ）。バージョン表示は `vite.config.js` の `define` で `package.json` の `version` を `__APP_VERSION__` として埋め込む
 
 ## 設計方針
 
@@ -48,11 +49,11 @@ src/
 - **状態管理**：`useGame` 内の `useReducer`。アクションは `TICK` / `FEED` / `BATH` / `TOGGLE_SLEEP` / `PLAY_RESULT` / `RESET`
 - **演出は副作用として扱う**：進化ダイアログ・自動起床メッセージ・15秒ごとのつぶやきは、`useEffect` で前回の状態（`prev` ref）と比較して発火する
 - **保存**：`localStorage` キー `punicchi`（バニラ版と共通。同じブラウザ・同じオリジンならデータ互換）。5秒ごと・操作時・進化時に保存
-- オーバーレイの優先度は ゲームオーバー > 進化 > あそぶ / ずかん（`App.jsx`）
+- オーバーレイの優先度は ゲームオーバー > 進化 > あそぶ（`App.jsx`）。ずかんはオーバーレイではなく全画面ページ（`dexOpen`）
 
 ## 形態を追加するとき
 
-1. `game/constants.js` の `FORMS` に追加
+1. `game/constants.js` の `FORMS` に追加（ずかん用の `desc` / `hint` / `next` も）
 2. `components/Pet.jsx` の `Body` の `switch` に SVG を追加
 3. `game/logic.js` の `nextForm()` に進化条件を追加
 

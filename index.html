@@ -43,7 +43,6 @@
   .overlay.show { display:flex; }
   .overlay .row { display:flex; gap:12px; }
   .overlay button { width:70px; border-radius:14px; aspect-ratio:auto; padding:10px; font-size:24px; }
-  .dex { font-size:11px; line-height:1.6; }
   /* ===== タイトル画面 ===== */
   .title-screen { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
     background:radial-gradient(circle at 30% 20%, #fff3f8, #ffd6e7 60%, #f7b8d2); padding:16px 16px 48px; transition:opacity .4s; }
@@ -55,6 +54,64 @@
   .title-pet { width:110px; height:110px; animation:logoFloat 1.2s infinite ease-in-out; }
   .title-start { border-radius:20px; aspect-ratio:auto; padding:12px 34px; font-size:20px; flex-direction:row; animation:blink 1.6s infinite; }
   @keyframes blink { 50%{ opacity:.6 } }
+  .title-dex { border-radius:16px; aspect-ratio:auto; padding:8px 22px; font-size:15px; flex-direction:row; }
+  /* ===== ずかんページ ===== */
+  .dex-page { position:fixed; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; overflow-y:auto;
+    background:radial-gradient(circle at 30% 20%, #fff3f8, #ffd6e7 60%, #f7b8d2); color:#2f3b2a; }
+  .dex-page.show { display:flex; animation:dexIn .25s ease-out; }
+  @keyframes dexIn { from { opacity:0; transform:translateY(16px); } }
+  .dex-page button, .dex-detail button { aspect-ratio:auto; box-shadow:none; flex-direction:column; }
+  .dex-wrap { width:min(440px, 100%); padding:0 14px 40px; }
+  .dex-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; padding:10px 14px; margin:0 -14px 10px;
+    background:rgba(255,236,245,.9); backdrop-filter:blur(6px); }
+  .dex-head h2 { margin:0; flex:1; font-size:20px; color:#d2558a; letter-spacing:.1em; }
+  .dex-page .dex-back { border-radius:14px; padding:6px 12px; font-size:13px; flex-direction:row; background:#fff4b8; box-shadow:0 4px 0 #d8b94a; }
+  .dex-count { font-weight:bold; color:#a5577a; font-size:14px; }
+  .dex-progress { height:12px; background:#fff; border-radius:8px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.15); }
+  .dex-progress i { display:block; height:100%; background:linear-gradient(90deg,#ffd36e,#ff7fb0); border-radius:8px; transition:width .6s; }
+  .dex-lead { font-size:12px; color:#a5577a; text-align:center; margin:8px 0 0; }
+  .dex-sec h3 { font-size:14px; color:#a5577a; margin:18px 0 8px; display:flex; align-items:center; gap:8px; }
+  .dex-sec h3::after { content:""; flex:1; height:2px; background:repeating-linear-gradient(90deg,#f3a6c6 0 6px,transparent 6px 10px); }
+  .dex-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .dex-page .dex-card { position:relative; display:flex; align-items:center; gap:2px; padding:10px 4px 8px; border-radius:16px;
+    background:linear-gradient(160deg,#fff 35%, color-mix(in srgb, var(--c) 55%, #fff)); box-shadow:0 4px 0 color-mix(in srgb, var(--c) 60%, #b07a90);
+    transition:transform .15s; }
+  .dex-page .dex-card:hover { transform:translateY(-3px); }
+  .dex-page .dex-card:active { transform:translateY(3px); box-shadow:0 1px 0 color-mix(in srgb, var(--c) 60%, #b07a90); }
+  .dex-card svg { width:72px; height:72px; }
+  .dex-page .dex-card.unseen { background:#f3e9ef; box-shadow:0 4px 0 #dccbd5; }
+  .unseen svg { filter:brightness(0); opacity:.18; }
+  .dex-no { font-size:10px; color:#a58a98; align-self:flex-start; margin-left:6px; }
+  .dex-name { font-size:12px; font-weight:bold; color:#2f3b2a; }
+  .unseen .dex-name { color:#a58a98; }
+  .dex-now { position:absolute; top:-7px; right:-4px; font-size:9px; font-weight:bold; color:#fff; background:#ff7fb0; padding:2px 6px; border-radius:8px; }
+  .dex-complete { margin-top:22px; text-align:center; font-weight:bold; color:#d2558a; font-size:16px; animation:logoFloat 2s infinite ease-in-out; }
+  .dex-detail { position:fixed; inset:0; z-index:45; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(80,30,55,.35); }
+  .dex-detail.show { display:flex; }
+  .dex-sheet { position:relative; width:min(380px,100%); max-height:100%; overflow-y:auto; background:#fff; border-radius:24px; padding:18px 16px 16px;
+    text-align:center; color:#2f3b2a; animation:dexPop .25s ease-out; }
+  @keyframes dexPop { from { transform:scale(.85); opacity:0; } }
+  .dex-detail .dex-close { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; background:#ffe3ef; font-size:16px; }
+  .dex-hero { width:150px; height:150px; margin:0 auto 4px; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle, color-mix(in srgb, var(--c) 55%, #fff) 0 50%, transparent 70%); }
+  .dex-hero svg { width:124px; height:124px; animation:logoFloat 1.6s infinite ease-in-out; }
+  .dex-chip { display:inline-block; font-size:11px; padding:2px 10px; border-radius:10px; background:color-mix(in srgb, var(--c) 45%, #fff); }
+  .dex-big { font-size:22px; font-weight:bold; margin:4px 0 8px; }
+  .dex-desc { font-size:13px; line-height:1.7; background:#fff8fb; border-radius:12px; padding:8px 12px; margin:0; }
+  .dex-label { font-size:12px; font-weight:bold; color:#a5577a; margin:14px 0 6px; }
+  .dex-moods { display:flex; justify-content:center; gap:10px; }
+  .dex-moods div { display:flex; flex-direction:column; align-items:center; font-size:11px; }
+  .dex-moods svg { width:64px; height:64px; background:#f7f2f5; border-radius:14px; }
+  .dex-evo { display:flex; align-items:center; justify-content:center; gap:6px; }
+  .dex-evo-col { display:flex; flex-direction:column; gap:4px; }
+  .dex-arrow { color:#ff7fb0; font-size:14px; }
+  .dex-detail .dex-mini { display:flex; align-items:center; padding:4px 6px; border-radius:12px; min-width:64px;
+    background:color-mix(in srgb, var(--c) 30%, #fff); }
+  .dex-detail .dex-mini.unseen { background:#f3e9ef; }
+  .dex-detail .dex-mini.cur { outline:2px solid #ff7fb0; }
+  .dex-mini svg { width:40px; height:40px; }
+  .dex-detail .dex-mini span { font-size:10px; margin:0; color:#2f3b2a; }
+  .dex-hint { font-size:12px; line-height:1.6; background:#fff4b8; border-radius:12px; padding:8px 12px; margin-top:14px; text-align:left; }
   .copyright { position:fixed; left:0; right:0; bottom:0; z-index:30; text-align:center; font-size:11px; color:#a5577a;
     padding:6px 0 calc(6px + env(safe-area-inset-bottom)); pointer-events:none; }
 </style>
@@ -65,7 +122,22 @@
   <img class="title-logo" id="titleLogo" alt="ぷにっち">
   <svg class="title-pet" id="titlePet" viewBox="0 0 100 100"></svg>
   <button class="title-start" id="btn-start">はじめる</button>
+  <button class="title-dex" id="btn-title-dex">📖 ずかん</button>
 </div>
+<!-- ずかんページ（タイトル・ゲーム中のどちらからも開ける） -->
+<div class="dex-page" id="dexPage">
+  <div class="dex-wrap">
+    <div class="dex-head">
+      <button class="dex-back" id="dexBack">← もどる</button>
+      <h2>📖 ずかん</h2>
+      <span class="dex-count" id="dexCount"></span>
+    </div>
+    <div class="dex-progress"><i id="dexBar"></i></div>
+    <p class="dex-lead">カードを タップすると くわしく みられるよ</p>
+    <div id="dexBody"></div>
+  </div>
+</div>
+<div class="dex-detail" id="dexDetail"><div class="dex-sheet" id="dexSheet"></div></div>
 <div class="copyright" id="copyright"></div>
 <div class="device">
   <div class="title">ぷにっち</div>
@@ -97,14 +169,22 @@
 <script>
 // ===== 進化の定義 =====
 // stage: 0=たまご 1=ベビー 2=こども 3=おとな
+// next: 進化先（ずかんの「しんか」表示用）  desc / hint: ずかんの説明文・進化のヒント
 const FORMS = {
-  egg:    { name:"たまご",       stage:0, color:"#fff7e0" },
-  baby:   { name:"ぷにベビー",   stage:1, color:"#ffe08a" },
-  childG: { name:"ぷにまる",     stage:2, color:"#8fd3ff" },  // よく世話された
-  childB: { name:"とげぷに",     stage:2, color:"#b49ad6" },  // 世話がいまいち
-  adultS: { name:"きらぷにドラゴン", stage:3, color:"#ffb3d1" }, // 最高のお世話
-  adultG: { name:"もこぷに",     stage:3, color:"#9be7a8" },  // ふつうに良い
-  adultB: { name:"やみぷに",     stage:3, color:"#6c6c8a" },  // お世話不足
+  egg:    { name:"たまご",       stage:0, color:"#fff7e0", next:["baby"],
+            desc:"ふしぎな もようの たまご。なかで なにかが ことこと うごいている…", hint:"みんな ここから はじまるよ" },
+  baby:   { name:"ぷにベビー",   stage:1, color:"#ffe08a", next:["childG","childB"],
+            desc:"うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint:"たまごを みまもっていると うまれるよ" },
+  childG: { name:"ぷにまる",     stage:2, color:"#8fd3ff", next:["adultS","adultG","adultB"],  // よく世話された
+            desc:"まんまるで げんき いっぱい。うれしいと みみを ぱたぱた させる。", hint:"ベビーを ていねいに おせわすると…？" },
+  childB: { name:"とげぷに",     stage:2, color:"#b49ad6", next:["adultG","adultB"],  // 世話がいまいち
+            desc:"ちょっぴり ひねくれもの。とげとげは さみしい きもちの しるし。", hint:"ベビーの おせわが すこし たりないと…？" },
+  adultS: { name:"きらぷにドラゴン", stage:3, color:"#ffb3d1", next:[], // 最高のお世話
+            desc:"でんせつの ぷにっち。きらきらの つばさで そらを とぶ ゆめを みる。", hint:"ぷにまるを さいこうに おせわすると…？" },
+  adultG: { name:"もこぷに",     stage:3, color:"#9be7a8", next:[],  // ふつうに良い
+            desc:"もこもこの からだが じまん。いっしょに いると ぽかぽか する。", hint:"こどもを しっかり おせわすると…？" },
+  adultB: { name:"やみぷに",     stage:3, color:"#6c6c8a", next:[],  // お世話不足
+            desc:"よるが だいすき。ほんとうは もっと かまって ほしい みたい。", hint:"おせわが たりないと…？" },
 };
 // 進化までの時間（秒）
 const EVOLVE_AT = { egg:15, baby:120, child:300 };
@@ -140,8 +220,8 @@ function petImageUrl(form, mood) {
     if (!st) {   // はじめて見る画像は読み込みを試し、結果が出たら描き直す
       petImgCache[u] = "loading";
       const img = new Image();
-      img.onload = () => { petImgCache[u] = "ok"; drawPet(); syncTitlePet(); };
-      img.onerror = () => { petImgCache[u] = "ng"; drawPet(); syncTitlePet(); };
+      img.onload = () => { petImgCache[u] = "ok"; redrawPets(); };
+      img.onerror = () => { petImgCache[u] = "ng"; redrawPets(); };
       img.src = u;
     }
     return null;   // 読み込み中は SVG で表示しておく
@@ -153,27 +233,37 @@ function petImageTag(url) {
 }
 
 // ===== キャラクター描画 (SVG) =====
+function redrawPets() {   // 画像の読み込み結果が出たら、キャラを表示しているところを描き直す
+  drawPet(); syncTitlePet();
+  if ($("dexPage").classList.contains("show")) renderDex();
+  if (dexSel) showDexDetail(dexSel);
+}
 function drawPet() {
-  const f = FORMS[S.form], c = f.color, svg = $("pet");
   const sad = !S.sleeping && Math.min(S.hunger, S.happy, S.clean, S.energy) < 25;
   const mood = S.form === "egg" ? "normal" : S.sleeping ? "sleep" : sad ? "sad" : "normal";
-  const imgUrl = petImageUrl(S.form, mood);
-  if (imgUrl) { svg.innerHTML = petImageTag(imgUrl); return; }
-  const eyes = S.sleeping
+  $("pet").innerHTML = petSvg(S.form, mood);
+}
+// 形態 form を表情 mood（normal / sad / sleep）で描いた SVG の中身を返す
+function petSvg(form, mood) {
+  if (form === "egg") mood = "normal";
+  const imgUrl = petImageUrl(form, mood);
+  if (imgUrl) return petImageTag(imgUrl);
+  const c = FORMS[form].color, sleeping = mood === "sleep", sad = mood === "sad";
+  const eyes = sleeping
     ? `<path d="M36 50 q5 4 10 0 M54 50 q5 4 10 0" stroke="#333" stroke-width="2.5" fill="none"/>`
     : `<circle cx="41" cy="50" r="4" fill="#333"/><circle cx="59" cy="50" r="4" fill="#333"/>
        <circle cx="42.5" cy="48.5" r="1.3" fill="#fff"/><circle cx="60.5" cy="48.5" r="1.3" fill="#fff"/>`;
-  const mouth = S.sleeping ? `<circle cx="50" cy="61" r="2" fill="#333"/>`
+  const mouth = sleeping ? `<circle cx="50" cy="61" r="2" fill="#333"/>`
     : sad ? `<path d="M44 64 q6 -5 12 0" stroke="#333" stroke-width="2.5" fill="none"/>`
           : `<path d="M44 60 q6 6 12 0" stroke="#333" stroke-width="2.5" fill="none"/>`;
   const cheeks = `<ellipse cx="33" cy="58" rx="5" ry="3" fill="#ff8fab" opacity=".6"/><ellipse cx="67" cy="58" rx="5" ry="3" fill="#ff8fab" opacity=".6"/>`;
   let body = "";
-  switch (S.form) {
+  switch (form) {
     case "egg":
       body = `<ellipse cx="50" cy="58" rx="28" ry="34" fill="${c}" stroke="#d9c38a" stroke-width="3"/>
               <path d="M30 55 l8 -6 l8 6 l8 -6 l8 6 l8 -6" stroke="#f0a35e" stroke-width="3" fill="none"/>
               <circle cx="42" cy="72" r="4" fill="#f6c96a"/><circle cx="60" cy="40" r="3" fill="#f6c96a"/>`;
-      svg.innerHTML = body; return;
+      return body;
     case "baby":
       body = `<ellipse cx="50" cy="62" rx="26" ry="24" fill="${c}"/>`; break;
     case "childG":
@@ -196,7 +286,7 @@ function drawPet() {
               <ellipse cx="50" cy="60" rx="32" ry="30" fill="${c}"/>
               <path d="M22 86 q8 -6 14 0 q8 -6 14 0 q8 -6 14 0 q8 -6 14 0" fill="${c}"/>`; break;
   }
-  svg.innerHTML = body + (S.form === "adultB" ? "" : cheeks) + eyes + mouth;
+  return body + (form === "adultB" ? "" : cheeks) + eyes + mouth;
 }
 
 // ===== 画面更新 =====
@@ -323,7 +413,7 @@ function checkEvolve() {
 
 // ===== 時間経過（1秒ごと） =====
 function tick() {
-  if (S.dead) return;
+  if (S.dead || $("dexPage").classList.contains("show")) return;   // ずかんを開いているあいだは時間を止める
   S.age++;
   if (S.form !== "egg") {
     if (S.sleeping) {
@@ -354,19 +444,76 @@ function gameOver() {
 }
 function reset() { const seen = S ? S.seen : ["egg"]; newGame(); S.seen = seen; $("overlay").classList.remove("show"); render(); save(); say("あたらしいたまごだ！"); }
 
-function showDex() {
-  const o = $("overlay");
-  const list = Object.entries(FORMS).map(([k,f]) => S.seen.includes(k) ? `✅ ${f.name}` : "❓ ？？？").join("<br>");
-  o.innerHTML = `<div style="font-weight:bold">📖 ずかん（${S.seen.length}/${Object.keys(FORMS).length}）</div>
-    <div class="dex">${list}</div><div class="dex">お世話のしかたで進化先が変わるよ</div><button id="ok">とじる</button>`;
-  o.classList.add("show"); $("ok").onclick = () => o.classList.remove("show");
+// ===== ずかん =====
+// 全画面のページ。カードをタップすると詳細（せつめい・ひょうじょう・しんか・ヒント）を出す
+const STAGE_LABEL = ["🥚 たまご", "🍼 ベビー", "🌱 こども", "⭐ おとな"];
+const MOODS = [["normal","にこにこ"], ["sad","しょんぼり"], ["sleep","すやすや"]];
+let dexSel = null;   // 詳細を開いている形態キー
+const dexNo = k => "No." + String(Object.keys(FORMS).indexOf(k) + 1).padStart(2, "0");
+const isSeen = k => S.seen.includes(k);
+
+function openDex() { renderDex(); $("dexPage").scrollTop = 0; $("dexPage").classList.add("show"); }
+function closeDex() { closeDexDetail(); $("dexPage").classList.remove("show"); }
+function renderDex() {
+  const keys = Object.keys(FORMS), n = keys.filter(isSeen).length;
+  $("dexCount").textContent = `${n} / ${keys.length}`;
+  $("dexBar").style.width = (n / keys.length * 100) + "%";
+  $("dexBody").innerHTML = STAGE_LABEL.map((label, st) => `
+    <section class="dex-sec"><h3>${label}</h3><div class="dex-cards">
+      ${keys.filter(k => FORMS[k].stage === st).map(dexCard).join("")}
+    </div></section>`).join("")
+    + (n === keys.length ? `<div class="dex-complete">🎉 ずかん コンプリート！ 🎉</div>` : "");
+  $("dexBody").querySelectorAll("[data-k]").forEach(b => b.onclick = () => showDexDetail(b.dataset.k));
 }
+function dexCard(k) {
+  const seen = isSeen(k);
+  return `<button class="dex-card ${seen ? "" : "unseen"}" data-k="${k}" style="--c:${FORMS[k].color}">
+    ${S.form === k && !S.dead ? `<span class="dex-now">いまの こ</span>` : ""}
+    <span class="dex-no">${dexNo(k)}</span>
+    <svg viewBox="0 0 100 100">${petSvg(k, "normal")}</svg>
+    <span class="dex-name">${seen ? FORMS[k].name : "？？？"}</span></button>`;
+}
+function dexMini(k, cur) {
+  return `<button class="dex-mini ${isSeen(k) ? "" : "unseen"} ${cur ? "cur" : ""}" data-k="${k}" style="--c:${FORMS[k].color}">
+    <svg viewBox="0 0 100 100">${petSvg(k, "normal")}</svg><span>${isSeen(k) ? FORMS[k].name : "？？？"}</span></button>`;
+}
+function showDexDetail(k) {
+  dexSel = k;
+  const f = FORMS[k], seen = isSeen(k);
+  const prev = Object.keys(FORMS).filter(p => FORMS[p].next.includes(k));
+  const col = ks => `<div class="dex-evo-col">${ks.map(x => dexMini(x)).join("")}</div>`;
+  const evo = [prev.length ? col(prev) + `<span class="dex-arrow">▶</span>` : "",
+               dexMini(k, true),
+               f.next.length ? `<span class="dex-arrow">▶</span>` + col(f.next) : ""].join("");
+  const moods = seen && k !== "egg" ? `<div class="dex-label">ひょうじょう</div><div class="dex-moods">
+    ${MOODS.map(([m, label]) => `<div><svg viewBox="0 0 100 100">${petSvg(k, m)}</svg>${label}</div>`).join("")}</div>` : "";
+  $("dexSheet").innerHTML = `
+    <button class="dex-close" id="dexClose" aria-label="とじる">✕</button>
+    <div class="dex-hero ${seen ? "" : "unseen"}" style="--c:${seen ? f.color : "#eee"}"><svg viewBox="0 0 100 100">${petSvg(k, "normal")}</svg></div>
+    <span class="dex-chip" style="--c:${f.color}">${dexNo(k)}・${STAGE_LABEL[f.stage]}</span>
+    <div class="dex-big">${seen ? f.name : "？？？"}</div>
+    <p class="dex-desc">${seen ? f.desc : "まだ であったことが ない…。どんな こ なんだろう？"}</p>
+    ${moods}
+    <div class="dex-label">しんか</div><div class="dex-evo">${evo}</div>
+    <div class="dex-hint">💡 ${f.hint}</div>`;
+  $("dexSheet").querySelectorAll(".dex-mini:not(.cur)").forEach(b => b.onclick = () => showDexDetail(b.dataset.k));
+  $("dexClose").onclick = closeDexDetail;
+  $("dexDetail").classList.add("show");
+}
+function closeDexDetail() { dexSel = null; $("dexDetail").classList.remove("show"); }
+$("dexBack").onclick = closeDex;
+$("dexDetail").onclick = e => { if (e.target === $("dexDetail")) closeDexDetail(); };
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (dexSel) closeDexDetail(); else if ($("dexPage").classList.contains("show")) closeDex();
+});
 
 $("btn-feed").onclick = feed;
 $("btn-play").onclick = play;
 $("btn-bath").onclick = bath;
 $("btn-sleep").onclick = toggleSleep;
-$("btn-dex").onclick = showDex;
+$("btn-dex").onclick = openDex;
+$("btn-title-dex").onclick = openDex;
 $("btn-reset").onclick = () => { if (confirm("さいしょからやりなおす？")) reset(); };
 
 // ===== タイトル画面 =====

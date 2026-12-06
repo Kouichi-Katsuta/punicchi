@@ -78,25 +78,3 @@ export function GameOverDialog({ form, onReset }) {
     </Overlay>
   );
 }
-
-export function DexDialog({ seen, onClose }) {
-  const entries = Object.entries(FORMS);
-  return (
-    <Overlay>
-      <div style={{ fontWeight: "bold" }}>📖 ずかん（{seen.length}/{entries.length}）</div>
-      <div className="dex-grid">
-        {entries.map(([k, f]) => (
-          <div key={k} className="dex-item">
-            {seen.includes(k) ? (
-              <><Pet form={k} size={36} className="static" /><span>{f.name}</span></>
-            ) : (
-              <><div className="unknown">？</div><span>？？？</span></>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="dex-note">お世話のしかたで進化先が変わるよ</div>
-      <button className="pill" onClick={onClose}>とじる</button>
-    </Overlay>
-  );
-}

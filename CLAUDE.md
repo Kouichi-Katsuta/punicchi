@@ -59,9 +59,14 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 - 読み書きは try/catch で囲んでいる（ストレージが使えない環境でも動作継続）
 - ずかん用の既出形態リスト `S.seen` はリセット後も引き継ぐ
 
+### ずかん
+- 全画面のずかんページ（`openDex()` / `renderDex()`）。タイトル画面とゲーム中の「📖 ずかん」ボタンの両方から開ける。開いているあいだは `tick()` を止める（時間が進まない）
+- 段階ごとのカード一覧（見ていない形態はシルエット）→ タップで詳細（`showDexDetail()`：せつめい・ひょうじょう3種・しんかの つながり・ヒント）
+- 説明文・ヒント・進化先は `FORMS` の `desc` / `hint` / `next`。React 版は `components/DexPage.jsx`
+
 ## 開発メモ
 
-- 新しい形態を追加するときは `FORMS` に定義を足し、`drawPet()` の `switch` に SVG を追加、`checkEvolve()` に分岐条件を追加する
+- 新しい形態を追加するときは `FORMS` に定義（`desc` / `hint` / `next` も）を足し、`drawPet()` の `switch` に SVG を追加、`checkEvolve()` に分岐条件を追加する
 - バランス調整は `tick()` 内の減少量と各アクションの増減値で行う
 - UI テキストはひらがな中心（子どもでも読めるトーン）を維持する
 - 動作確認はブラウザで開き、開発者ツールで `localStorage.removeItem("punicchi")` するとまっさらな状態から試せる

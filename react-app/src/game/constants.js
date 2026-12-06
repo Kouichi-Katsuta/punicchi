@@ -1,12 +1,20 @@
 // 形態の定義  stage: 0=たまご 1=ベビー 2=こども 3=おとな
+// next: 進化先（ずかんの「しんか」表示用）  desc / hint: ずかんの説明文・進化のヒント
 export const FORMS = {
-  egg:    { name: "たまご",           stage: 0, color: "#fff7e0" },
-  baby:   { name: "ぷにベビー",       stage: 1, color: "#ffe08a" },
-  childG: { name: "ぷにまる",         stage: 2, color: "#8fd3ff" }, // よく世話された
-  childB: { name: "とげぷに",         stage: 2, color: "#b49ad6" }, // 世話がいまいち
-  adultS: { name: "きらぷにドラゴン", stage: 3, color: "#ffb3d1" }, // 最高のお世話
-  adultG: { name: "もこぷに",         stage: 3, color: "#9be7a8" }, // ふつうに良い
-  adultB: { name: "やみぷに",         stage: 3, color: "#6c6c8a" }, // お世話不足
+  egg:    { name: "たまご",           stage: 0, color: "#fff7e0", next: ["baby"],
+            desc: "ふしぎな もようの たまご。なかで なにかが ことこと うごいている…", hint: "みんな ここから はじまるよ" },
+  baby:   { name: "ぷにベビー",       stage: 1, color: "#ffe08a", next: ["childG", "childB"],
+            desc: "うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint: "たまごを みまもっていると うまれるよ" },
+  childG: { name: "ぷにまる",         stage: 2, color: "#8fd3ff", next: ["adultS", "adultG", "adultB"], // よく世話された
+            desc: "まんまるで げんき いっぱい。うれしいと みみを ぱたぱた させる。", hint: "ベビーを ていねいに おせわすると…？" },
+  childB: { name: "とげぷに",         stage: 2, color: "#b49ad6", next: ["adultG", "adultB"], // 世話がいまいち
+            desc: "ちょっぴり ひねくれもの。とげとげは さみしい きもちの しるし。", hint: "ベビーの おせわが すこし たりないと…？" },
+  adultS: { name: "きらぷにドラゴン", stage: 3, color: "#ffb3d1", next: [], // 最高のお世話
+            desc: "でんせつの ぷにっち。きらきらの つばさで そらを とぶ ゆめを みる。", hint: "ぷにまるを さいこうに おせわすると…？" },
+  adultG: { name: "もこぷに",         stage: 3, color: "#9be7a8", next: [], // ふつうに良い
+            desc: "もこもこの からだが じまん。いっしょに いると ぽかぽか する。", hint: "こどもを しっかり おせわすると…？" },
+  adultB: { name: "やみぷに",         stage: 3, color: "#6c6c8a", next: [], // お世話不足
+            desc: "よるが だいすき。ほんとうは もっと かまって ほしい みたい。", hint: "おせわが たりないと…？" },
 };
 
 export const STAGE_NAMES = ["たまご", "ベビー期", "こども期", "おとな期"];

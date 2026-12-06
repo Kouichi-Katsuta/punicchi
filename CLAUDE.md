@@ -51,6 +51,7 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 
 ### タイトル画面
 - 起動時にタイトル画面（`showTitle()`）を表示し、「はじめる / つづきから」で `startGame()`。タイトル中は `tick()` を止める
+- ゲーム画面右下の「🏠 タイトル」で `backToTitle()`：進捗を `save()` してタイトルへ戻り、時間を止める
 - ロゴ画像は `TITLE_LOGO`（既定 `assets/logo.svg`）。読み込めないと文字ロゴにフォールバック
 - 画面下部にコピーライト「© OimoNana」とバージョン `VERSION` を表示。React 版は `package.json` の `version` を使うので両方そろえる
 

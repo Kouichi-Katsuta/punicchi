@@ -41,7 +41,7 @@ src/
     TitleScreen.jsx      タイトル画面（ロゴは public/logo.svg。差し替え可）
 ```
 
-- タイトル中・ずかん表示中は `useGame({ paused: true })` で時間停止（あいさつは最初の開始時だけ）。バージョン表示は `vite.config.js` の `define` で `package.json` の `version` を `__APP_VERSION__` として埋め込む
+- タイトル中・ずかん表示中は `useGame({ paused: true })` で時間停止。あいさつは `started` が true になったときだけ。右下の「🏠 タイトル」は `actions.save()` してから `started` を false に戻す。バージョン表示は `vite.config.js` の `define` で `package.json` の `version` を `__APP_VERSION__` として埋め込む
 
 ## 設計方針
 

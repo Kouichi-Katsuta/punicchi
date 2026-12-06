@@ -14,7 +14,8 @@ function reducer(state, action) {
 }
 
 // ゲーム状態と UI 演出（メッセージ・エフェクト・アニメ）をまとめて管理するフック
-export function useGame({ paused = false } = {}) {
+// started: タイトル画面をぬけてゲーム中か（あいさつに使う）  paused: 時間を止めるか
+export function useGame({ started = true, paused = false } = {}) {
   const [state, dispatch] = useReducer(reducer, undefined, L.loadState);
   const [message, setMessage] = useState("");
   const [effects, setEffects] = useState([]);   // { id, emoji, left }
@@ -44,14 +45,12 @@ export function useGame({ paused = false } = {}) {
     animTimer.current = setTimeout(() => setAnim(null), 1300);
   }, []);
 
-  // ゲーム開始時（タイトル画面をぬけたとき）のあいさつ。ずかんを閉じたときなどは言わない
-  const greeted = useRef(false);
+  // ゲーム開始時（タイトル画面をぬけたとき）のあいさつ。ずかんを閉じたときは言わない
   useEffect(() => {
-    if (paused || greeted.current) return;
-    greeted.current = true;
+    if (!started) return;
     say(state.form === "egg" ? "たまごがうまれそう…" : "おかえり！");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused]);
+  }, [started]);
 
   // 1 秒ごとの時間経過（タイトル画面・ずかんのあいだは止める）
   useEffect(() => {
@@ -100,6 +99,7 @@ export function useGame({ paused = false } = {}) {
       dispatch({ type: "RESET" }); setEvolution(null); say("あたらしいたまごだ！");
     },
     closeEvolution: () => setEvolution(null),
+    save: () => L.saveState(state), // タイトルに戻るときなどに、いまの進捗を保存する
   };
 
   return { state, message, effects, anim, evolution, actions };

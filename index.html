@@ -178,7 +178,8 @@
   </div>
   <div class="sub">
     <button id="btn-dex">📖 ずかん</button>
-    <button id="btn-reset">🥚 さいしょから</button>
+    <button id="btn-reset">🥚 そだてなおす</button>
+    <button id="btn-title">🏠 タイトル</button>
   </div>
 </div>
 
@@ -530,31 +531,42 @@ $("btn-bath").onclick = bath;
 $("btn-sleep").onclick = toggleSleep;
 $("btn-dex").onclick = openDex;
 $("btn-title-dex").onclick = openDex;
-$("btn-reset").onclick = () => { if (confirm("さいしょからやりなおす？")) reset(); };
+$("btn-reset").onclick = () => { if (confirm("たまごから そだてなおす？")) reset(); };
 
 // ===== タイトル画面 =====
 const VERSION = "1.0.0";                  // react-app/package.json の version と合わせる
 const TITLE_LOGO = "assets/logo.svg";     // ロゴ画像（png / jpg なども可）。読めないときは文字ロゴになる
 
-function showTitle() {
+function initTitle() {   // 起動時に 1 回だけ
   $("copyright").textContent = `© OimoNana　ver ${VERSION}`;
   const logo = $("titleLogo");
   logo.onerror = () => { const t = document.createElement("div"); t.className = "title-logo-text"; t.textContent = "ぷにっち"; logo.replaceWith(t); };
   logo.src = TITLE_LOGO;
+  $("btn-start").onclick = startGame;
+}
+function showTitle() {
+  $("titleScreen").classList.remove("hide");
   syncTitlePet();   // いまの子をタイトルにも表示
   $("btn-start").textContent = S.age > 0 && !S.dead ? "つづきから" : "はじめる";
-  $("btn-start").onclick = startGame;
 }
 function syncTitlePet() {
   if (!$("titleScreen").classList.contains("hide")) $("titlePet").innerHTML = $("pet").innerHTML;
 }
+let tickTimer = null;
 function startGame() {
   $("titleScreen").classList.add("hide");
   if (S.dead) gameOver(); else say(S.form === "egg" ? "たまごがうまれそう…" : "おかえり！");
-  setInterval(tick, 1000);   // タイトル中は時間をすすめない
+  clearInterval(tickTimer);
+  tickTimer = setInterval(tick, 1000);   // タイトル中は時間をすすめない
 }
+// ゲーム画面 → タイトル。進捗は保存して、時間を止める
+function backToTitle() {
+  clearInterval(tickTimer); tickTimer = null;
+  save(); showTitle();
+}
+$("btn-title").onclick = backToTitle;
 
-load(); render(); showTitle();
+load(); render(); initTitle(); showTitle();
 </script>
 </body>
 </html>

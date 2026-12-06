@@ -17,7 +17,7 @@ export default function App() {
   const { state, message, effects, anim, evolution, actions } = useGame({ paused: !started || dexOpen });
   const [modal, setModal] = useState(null); // "play" | null
   const closeDex = useCallback(() => setDexOpen(false), []);
-  const [deviceRef, scale] = useFitScale(16, 24); // 24px = 下のコピーライトの高さ
+  const [deviceRef, scale] = useFitScale(16, 24 + 60); // 24px = 下のコピーライト、60px = さつまいもの上下の先っぽ（はみ出し分）
 
   const form = FORMS[state.form];
   const isEgg = state.form === "egg";

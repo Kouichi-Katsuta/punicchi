@@ -18,9 +18,11 @@ export function useFitScale(margin = 16, reserveY = 0) {
     update();
     window.addEventListener("resize", update);
     window.addEventListener("orientationchange", update);
+    window.visualViewport?.addEventListener("resize", update); // スマホでアドレスバーが出入りしたとき
     return () => {
       window.removeEventListener("resize", update);
       window.removeEventListener("orientationchange", update);
+      window.visualViewport?.removeEventListener("resize", update);
     };
   }, [margin, reserveY]);
 

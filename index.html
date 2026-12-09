@@ -7,10 +7,13 @@
 <style>
   :root { --shell:#ff9ec4; --shell-dark:#e5739f; --screen:#c9e4b4; --ink:#2f3b2a; }
   * { box-sizing:border-box; }
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+  html, body { height:100%; }
+  /* 画面に収まるよう .device を縮小する（fitScale()）ので、body はスクロールさせない */
+  body { margin:0; min-height:100vh; min-height:100dvh; overflow:hidden; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display:flex; align-items:center; justify-content:center;
     background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g opacity='.28' font-size='22'><text x='18' y='40' transform='rotate(-20 30 32)'>🍁</text><text x='140' y='70' transform='rotate(25 150 62)'>🍂</text><text x='70' y='150' transform='rotate(10 80 142)'>🍂</text><text x='170' y='190' transform='rotate(-35 180 182)'>🍁</text></g></svg>"), radial-gradient(circle at 30% 20%, #fff4e0, #ffdcab 55%, #f2a865); font-family:"Hiragino Maru Gothic ProN","Meiryo",sans-serif; }
   /* 本体はさつまいもの見た目：赤むらさきの皮・よこの すじ・ひげ根の あと・上下の とがった先っぽ */
-  .device { position:relative; width:360px; padding:62px 30px 56px;
+  .device { position:relative; width:360px; flex-shrink:0; transform-origin:center center; padding:62px 30px 56px;
     background:
       radial-gradient(ellipse 10px 3px at 14% 24%, rgba(70,15,45,.55) 55%, transparent 70%),
       radial-gradient(ellipse 9px 3px at 88% 33%, rgba(70,15,45,.55) 55%, transparent 70%),
@@ -61,7 +64,7 @@
   .overlay button { width:70px; border-radius:14px; aspect-ratio:auto; padding:10px; font-size:24px; }
   /* ===== タイトル画面 ===== */
   .title-screen { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g opacity='.28' font-size='22'><text x='18' y='40' transform='rotate(-20 30 32)'>🍁</text><text x='140' y='70' transform='rotate(25 150 62)'>🍂</text><text x='70' y='150' transform='rotate(10 80 142)'>🍂</text><text x='170' y='190' transform='rotate(-35 180 182)'>🍁</text></g></svg>"), radial-gradient(circle at 30% 20%, #fff4e0, #ffdcab 55%, #f2a865); padding:16px 16px 48px; transition:opacity .4s; }
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g opacity='.28' font-size='22'><text x='18' y='40' transform='rotate(-20 30 32)'>🍁</text><text x='140' y='70' transform='rotate(25 150 62)'>🍂</text><text x='70' y='150' transform='rotate(10 80 142)'>🍂</text><text x='170' y='190' transform='rotate(-35 180 182)'>🍁</text></g></svg>"), radial-gradient(circle at 30% 20%, #fff4e0, #ffdcab 55%, #f2a865); padding:16px 16px 48px; overflow-y:auto; transition:opacity .4s; }
   .title-screen.hide { opacity:0; pointer-events:none; }
   .title-logo { width:min(320px, 86vw); height:auto; animation:logoFloat 2.4s infinite ease-in-out; }
   .title-logo-text { font-size:52px; font-weight:bold; color:#ff7fb0; letter-spacing:.08em;
@@ -128,6 +131,15 @@
   .dex-mini svg { width:40px; height:40px; }
   .dex-detail .dex-mini span { font-size:10px; margin:0; color:#2f3b2a; }
   .dex-hint { font-size:12px; line-height:1.6; background:#fff4b8; border-radius:12px; padding:8px 12px; margin-top:14px; text-align:left; }
+  /* 背の低い画面（よこ向きスマホなど）ではタイトルをぎゅっと詰める */
+  @media (max-height:560px) {
+    .title-screen { gap:10px; padding-bottom:32px; }
+    .title-logo { width:min(320px, 86vw, 42vh); }
+    .title-logo-text { font-size:min(52px, 10vh); }
+    .title-pet { width:min(110px, 18vh); height:min(110px, 18vh); }
+    .title-start { padding:8px 28px; font-size:17px; }
+    .title-dex { padding:6px 18px; font-size:13px; }
+  }
   .copyright { position:fixed; left:0; right:0; bottom:0; z-index:30; text-align:center; font-size:11px; color:#9a5530;
     padding:6px 0 calc(6px + env(safe-area-inset-bottom)); pointer-events:none; }
 </style>
@@ -566,7 +578,21 @@ function backToTitle() {
 }
 $("btn-title").onclick = backToTitle;
 
-load(); render(); initTitle(); showTitle();
+// ===== 画面サイズに合わせて本体を縮小（スマホ・小さいウィンドウ対応）。大きい画面では等倍のまま =====
+const FIT_MARGIN = 16;         // まわりの余白
+const FIT_RESERVE_Y = 24 + 60; // 24px = 下のコピーライト、60px = さつまいもの上下の先っぽ（はみ出し分）
+function fitScale() {
+  const el = document.querySelector(".device");
+  const vw = window.visualViewport?.width ?? window.innerWidth;
+  const vh = window.visualViewport?.height ?? window.innerHeight;
+  const scale = Math.min(1, (vw - FIT_MARGIN) / el.offsetWidth, (vh - FIT_MARGIN - FIT_RESERVE_Y) / el.offsetHeight);
+  el.style.transform = `scale(${scale})`;
+}
+window.addEventListener("resize", fitScale);
+window.addEventListener("orientationchange", fitScale);
+window.visualViewport?.addEventListener("resize", fitScale);
+
+load(); render(); initTitle(); showTitle(); fitScale();
 </script>
 </body>
 </html>

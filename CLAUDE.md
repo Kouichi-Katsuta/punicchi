@@ -47,6 +47,7 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 - キャラクターは `drawPet()` が形態ごとに SVG を組み立てて描画
 - `assets/pets/` に `形態キー.png` / `形態キー_sad.png` / `形態キー_sleep.png` があればそちらを優先（`PET_IMG_DIR` / `petImageUrl()`）。表情別 → 形態別 → SVG の順にフォールバック。React 版は `react-app/public/pets/`（`game/petImages.js`）
 - 低ステータス時は困り顔、睡眠中は閉じ目
+- 本体 `.device` は 360px 固定幅。`fitScale()` が画面に収まるよう `transform: scale()` で縮小する（拡大はしない。body はスクロールしない）。React 版は `hooks/useFitScale.js`。背の低い画面ではタイトル画面を `@media (max-height:560px)` で詰める
 - エフェクト（`fx()`）、アニメーション（`anim()`：bounce / jump / shake）は CSS keyframes
 
 ### タイトル画面

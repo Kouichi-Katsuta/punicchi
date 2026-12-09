@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ぷにっち育成</title>
+<title>おいもっち育成</title>
 <style>
   :root { --shell:#ff9ec4; --shell-dark:#e5739f; --screen:#c9e4b4; --ink:#2f3b2a; }
   * { box-sizing:border-box; }
@@ -67,8 +67,8 @@
     background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g opacity='.28' font-size='22'><text x='18' y='40' transform='rotate(-20 30 32)'>🍁</text><text x='140' y='70' transform='rotate(25 150 62)'>🍂</text><text x='70' y='150' transform='rotate(10 80 142)'>🍂</text><text x='170' y='190' transform='rotate(-35 180 182)'>🍁</text></g></svg>"), radial-gradient(circle at 30% 20%, #fff4e0, #ffdcab 55%, #f2a865); padding:16px 16px 48px; overflow-y:auto; transition:opacity .4s; }
   .title-screen.hide { opacity:0; pointer-events:none; }
   .title-logo { width:min(320px, 86vw); height:auto; animation:logoFloat 2.4s infinite ease-in-out; }
-  .title-logo-text { font-size:52px; font-weight:bold; color:#ff7fb0; letter-spacing:.08em;
-    text-shadow:3px 3px 0 #fff, -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 0 6px 0 var(--shell-dark); animation:logoFloat 2.4s infinite ease-in-out; }
+  .title-logo-text { font-size:48px; font-weight:bold; color:#ffc94a; letter-spacing:.08em;
+    text-shadow:3px 3px 0 #fff, -3px -3px 0 #fff, 3px -3px 0 #fff, -3px 3px 0 #fff, 0 6px 0 #8a3562; animation:logoFloat 2.4s infinite ease-in-out; }
   @keyframes logoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
   .title-pet { width:110px; height:110px; animation:logoFloat 1.2s infinite ease-in-out; }
   .title-start { border-radius:20px; aspect-ratio:auto; padding:12px 34px; font-size:20px; flex-direction:row; animation:blink 1.6s infinite; }
@@ -135,7 +135,7 @@
   @media (max-height:560px) {
     .title-screen { gap:10px; padding-bottom:32px; }
     .title-logo { width:min(320px, 86vw, 42vh); }
-    .title-logo-text { font-size:min(52px, 10vh); }
+    .title-logo-text { font-size:min(48px, 10vh); }
     .title-pet { width:min(110px, 18vh); height:min(110px, 18vh); }
     .title-start { padding:8px 28px; font-size:17px; }
     .title-dex { padding:6px 18px; font-size:13px; }
@@ -147,7 +147,7 @@
 <body>
 <!-- タイトル画面。ロゴ画像は script 先頭の TITLE_LOGO で差し替えられる -->
 <div class="title-screen" id="titleScreen">
-  <img class="title-logo" id="titleLogo" alt="ぷにっち">
+  <img class="title-logo" id="titleLogo" alt="おいもっち">
   <svg class="title-pet" id="titlePet" viewBox="0 0 100 100"></svg>
   <button class="title-start" id="btn-start">はじめる</button>
   <button class="title-dex" id="btn-title-dex">📖 ずかん</button>
@@ -168,7 +168,7 @@
 <div class="dex-detail" id="dexDetail"><div class="dex-sheet" id="dexSheet"></div></div>
 <div class="copyright" id="copyright"></div>
 <div class="device">
-  <div class="title">ぷにっち</div>
+  <div class="title">おいもっち</div>
   <div class="screen" id="screen">
     <div class="stats">
       <div>🍙 おなか<div class="bar" style="color:#e2793f"><i id="b-hunger"></i></div></div>
@@ -190,20 +190,20 @@
   </div>
   <div class="sub">
     <button id="btn-dex">📖 ずかん</button>
-    <button id="btn-reset">🥚 そだてなおす</button>
+    <button id="btn-reset">🍠 そだてなおす</button>
     <button id="btn-title">🏠 タイトル</button>
   </div>
 </div>
 
 <script>
 // ===== 進化の定義 =====
-// stage: 0=たまご 1=ベビー 2=こども 3=おとな
+// stage: 0=おいも（キーは egg） 1=ベビー 2=こども 3=おとな
 // next: 進化先（ずかんの「しんか」表示用）  desc / hint: ずかんの説明文・進化のヒント
 const FORMS = {
-  egg:    { name:"たまご",       stage:0, color:"#fff7e0", next:["baby"],
-            desc:"ふしぎな もようの たまご。なかで なにかが ことこと うごいている…", hint:"みんな ここから はじまるよ" },
+  egg:    { name:"おいも",       stage:0, color:"#b0447e", next:["baby"],
+            desc:"ほかほかの ふしぎな さつまいも。なかで なにかが ことこと うごいている…", hint:"みんな ここから はじまるよ" },
   baby:   { name:"ぷにベビー",   stage:1, color:"#ffe08a", next:["childG","childB"],
-            desc:"うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint:"たまごを みまもっていると うまれるよ" },
+            desc:"うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint:"おいもを みまもっていると うまれるよ" },
   childG: { name:"ぷにまる",     stage:2, color:"#8fd3ff", next:["adultS","adultG","adultB"],  // よく世話された
             desc:"まんまるで げんき いっぱい。うれしいと みみを ぱたぱた させる。", hint:"ベビーを ていねいに おせわすると…？" },
   childB: { name:"とげぷに",     stage:2, color:"#b49ad6", next:["adultG","adultB"],  // 世話がいまいち
@@ -289,9 +289,17 @@ function petSvg(form, mood) {
   let body = "";
   switch (form) {
     case "egg":
-      body = `<ellipse cx="50" cy="58" rx="28" ry="34" fill="${c}" stroke="#d9c38a" stroke-width="3"/>
-              <path d="M30 55 l8 -6 l8 6 l8 -6 l8 6 l8 -6" stroke="#f0a35e" stroke-width="3" fill="none"/>
-              <circle cx="42" cy="72" r="4" fill="#f6c96a"/><circle cx="60" cy="40" r="3" fill="#f6c96a"/>`;
+      // うまれる まえは さつまいも（ななめに ねている。上に ちいさな め）
+      body = `<g transform="rotate(-20 50 62)">
+                <path d="M10 62 l-6 3 M90 60 l6 -3" stroke="#7a2b57" stroke-width="3" stroke-linecap="round"/>
+                <path d="M10 62 Q20 40 50 40 Q82 40 90 60 Q80 84 50 84 Q20 84 10 62Z" fill="${c}" stroke="#7a2b57" stroke-width="3"/>
+                <path d="M32 42 q-5 20 0 40 M66 41 q5 21 0 41" stroke="#7a2b57" stroke-width="2" fill="none" opacity=".35"/>
+                <path d="M44 52 l6 1 M56 72 l6 -1 M24 66 l5 1 M74 56 l5 -1" stroke="#5c1f42" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                <ellipse cx="40" cy="49" rx="13" ry="3.5" fill="#fff" opacity=".25"/>
+                <path d="M50 41 q0 -6 2 -10" stroke="#4f9a3c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M52 31 q8 -8 14 -4 q-6 8 -14 4Z" fill="#7ccf63"/><path d="M51 33 q-8 -6 -13 -1 q6 6 13 1Z" fill="#6cbf5a"/>
+              </g>
+              <circle cx="20" cy="30" r="3" fill="#ffd36e"/><circle cx="84" cy="80" r="2.5" fill="#ffd36e"/>`;
       return body;
     case "baby":
       body = `<ellipse cx="50" cy="62" rx="26" ry="24" fill="${c}"/>`; break;
@@ -322,7 +330,7 @@ function petSvg(form, mood) {
 function render() {
   for (const k of ["hunger","happy","clean","energy"]) $("b-"+k).style.width = S[k] + "%";
   const f = FORMS[S.form];
-  const stageName = ["たまご","ベビー期","こども期","おとな期"][f.stage];
+  const stageName = ["おいも","ベビー期","こども期","おとな期"][f.stage];
   $("info").textContent = `${f.name}（${stageName}）  ${Math.floor(S.age/60)}分${S.age%60}秒`;
   $("screen").classList.toggle("night", S.sleeping);
   const isEgg = S.form === "egg";
@@ -471,11 +479,11 @@ function gameOver() {
   o.innerHTML = `<div style="font-size:30px">👼</div><div>${FORMS[S.form].name} は<br>おそらへ旅立ってしまった…</div><button id="ok">🥚</button>`;
   o.classList.add("show"); $("ok").onclick = reset;
 }
-function reset() { const seen = S ? S.seen : ["egg"]; newGame(); S.seen = seen; $("overlay").classList.remove("show"); render(); save(); say("あたらしいたまごだ！"); }
+function reset() { const seen = S ? S.seen : ["egg"]; newGame(); S.seen = seen; $("overlay").classList.remove("show"); render(); save(); say("あたらしい おいもだ！"); }
 
 // ===== ずかん =====
 // 全画面のページ。カードをタップすると詳細（せつめい・ひょうじょう・しんか・ヒント）を出す
-const STAGE_LABEL = ["🥚 たまご", "🍼 ベビー", "🌱 こども", "⭐ おとな"];
+const STAGE_LABEL = ["🍠 おいも", "🍼 ベビー", "🌱 こども", "⭐ おとな"];
 const MOODS = [["normal","にこにこ"], ["sad","しょんぼり"], ["sleep","すやすや"]];
 let dexSel = null;   // 詳細を開いている形態キー
 const dexNo = k => "No." + String(Object.keys(FORMS).indexOf(k) + 1).padStart(2, "0");
@@ -543,7 +551,7 @@ $("btn-bath").onclick = bath;
 $("btn-sleep").onclick = toggleSleep;
 $("btn-dex").onclick = openDex;
 $("btn-title-dex").onclick = openDex;
-$("btn-reset").onclick = () => { if (confirm("たまごから そだてなおす？")) reset(); };
+$("btn-reset").onclick = () => { if (confirm("おいもから そだてなおす？")) reset(); };
 
 // ===== タイトル画面 =====
 const VERSION = "1.0.0";                  // react-app/package.json の version と合わせる
@@ -552,7 +560,7 @@ const TITLE_LOGO = "assets/logo.svg";     // ロゴ画像（png / jpg なども�
 function initTitle() {   // 起動時に 1 回だけ
   $("copyright").textContent = `© OimoNana　ver ${VERSION}`;
   const logo = $("titleLogo");
-  logo.onerror = () => { const t = document.createElement("div"); t.className = "title-logo-text"; t.textContent = "ぷにっち"; logo.replaceWith(t); };
+  logo.onerror = () => { const t = document.createElement("div"); t.className = "title-logo-text"; t.textContent = "おいもっち"; logo.replaceWith(t); };
   logo.src = TITLE_LOGO;
   $("btn-start").onclick = startGame;
 }
@@ -567,7 +575,7 @@ function syncTitlePet() {
 let tickTimer = null;
 function startGame() {
   $("titleScreen").classList.add("hide");
-  if (S.dead) gameOver(); else say(S.form === "egg" ? "たまごがうまれそう…" : "おかえり！");
+  if (S.dead) gameOver(); else say(S.form === "egg" ? "おいもから なにか うまれそう…" : "おかえり！");
   clearInterval(tickTimer);
   tickTimer = setInterval(tick, 1000);   // タイトル中は時間をすすめない
 }

@@ -12,9 +12,9 @@ export default function TitleScreen({ state, onStart, onDex }) {
   return (
     <div className="title-screen">
       {logoFailed ? (
-        <div className="title-logo-text">ぷにっち</div>
+        <div className="title-logo-text">おいもっち</div>
       ) : (
-        <img className="title-logo" src={LOGO_SRC} alt="ぷにっち" onError={() => setLogoFailed(true)} />
+        <img className="title-logo" src={LOGO_SRC} alt="おいもっち" onError={() => setLogoFailed(true)} />
       )}
       <div className="title-pet">
         {/* anim="still" で本体用の bounce（translateX つき）を外す */}

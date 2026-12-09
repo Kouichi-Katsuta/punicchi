@@ -48,7 +48,7 @@ export function useGame({ started = true, paused = false } = {}) {
   // ゲーム開始時（タイトル画面をぬけたとき）のあいさつ。ずかんを閉じたときは言わない
   useEffect(() => {
     if (!started) return;
-    say(state.form === "egg" ? "たまごがうまれそう…" : "おかえり！");
+    say(state.form === "egg" ? "おいもから なにか うまれそう…" : "おかえり！");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started]);
 
@@ -96,7 +96,7 @@ export function useGame({ started = true, paused = false } = {}) {
       dispatch({ type: "PLAY_RESULT", wins }); fx("🎵"); animate("jump");
     },
     reset() {
-      dispatch({ type: "RESET" }); setEvolution(null); say("あたらしいたまごだ！");
+      dispatch({ type: "RESET" }); setEvolution(null); say("あたらしい おいもだ！");
     },
     closeEvolution: () => setEvolution(null),
     save: () => L.saveState(state), // タイトルに戻るときなどに、いまの進捗を保存する

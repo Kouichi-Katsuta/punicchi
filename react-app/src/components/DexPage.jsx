@@ -5,7 +5,7 @@ import Pet from "./Pet.jsx";
 // ずかん：全画面のページ。タイトル画面・ゲーム中のどちらからも開ける
 // カードをタップすると詳細（せつめい・ひょうじょう・しんか・ヒント）を出す
 const KEYS = Object.keys(FORMS);
-const STAGE_LABEL = ["🥚 たまご", "🍼 ベビー", "🌱 こども", "⭐ おとな"];
+const STAGE_LABEL = ["🍠 おいも", "🍼 ベビー", "🌱 こども", "⭐ おとな"];
 const MOODS = [["normal", "にこにこ"], ["sad", "しょんぼり"], ["sleep", "すやすや"]];
 const dexNo = (k) => "No." + String(KEYS.indexOf(k) + 1).padStart(2, "0");
 

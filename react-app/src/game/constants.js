@@ -1,10 +1,10 @@
-// 形態の定義  stage: 0=たまご 1=ベビー 2=こども 3=おとな
+// 形態の定義  stage: 0=おいも（キーは egg） 1=ベビー 2=こども 3=おとな
 // next: 進化先（ずかんの「しんか」表示用）  desc / hint: ずかんの説明文・進化のヒント
 export const FORMS = {
-  egg:    { name: "たまご",           stage: 0, color: "#fff7e0", next: ["baby"],
-            desc: "ふしぎな もようの たまご。なかで なにかが ことこと うごいている…", hint: "みんな ここから はじまるよ" },
+  egg:    { name: "おいも",           stage: 0, color: "#b0447e", next: ["baby"],
+            desc: "ほかほかの ふしぎな さつまいも。なかで なにかが ことこと うごいている…", hint: "みんな ここから はじまるよ" },
   baby:   { name: "ぷにベビー",       stage: 1, color: "#ffe08a", next: ["childG", "childB"],
-            desc: "うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint: "たまごを みまもっていると うまれるよ" },
+            desc: "うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint: "おいもを みまもっていると うまれるよ" },
   childG: { name: "ぷにまる",         stage: 2, color: "#8fd3ff", next: ["adultS", "adultG", "adultB"], // よく世話された
             desc: "まんまるで げんき いっぱい。うれしいと みみを ぱたぱた させる。", hint: "ベビーを ていねいに おせわすると…？" },
   childB: { name: "とげぷに",         stage: 2, color: "#b49ad6", next: ["adultG", "adultB"], // 世話がいまいち
@@ -17,7 +17,7 @@ export const FORMS = {
             desc: "よるが だいすき。ほんとうは もっと かまって ほしい みたい。", hint: "おせわが たりないと…？" },
 };
 
-export const STAGE_NAMES = ["たまご", "ベビー期", "こども期", "おとな期"];
+export const STAGE_NAMES = ["おいも", "ベビー期", "こども期", "おとな期"];
 
 // 進化までの時間（秒）。テスト用に短め
 export const EVOLVE_AT = { egg: 15, baby: 120, child: 300 };

@@ -39,7 +39,7 @@ export default function App() {
     {dexOpen && <DexPage seen={state.seen} current={state.dead ? null : state.form} onClose={closeDex} />}
     <footer className="copyright">© OimoNana　ver {__APP_VERSION__}</footer>
     <div className="device" ref={deviceRef} style={{ transform: `scale(${scale})` }}>
-      <div className="title">ぷにっち</div>
+      <div className="title">おいもっち</div>
       <div className={`screen ${state.sleeping ? "night" : ""}`}>
         <StatusBars state={state} />
         <div className="info">
@@ -70,7 +70,7 @@ export default function App() {
       </div>
       <div className="sub">
         <button onClick={() => setDexOpen(true)}>📖 ずかん</button>
-        <button onClick={() => { if (confirm("たまごから そだてなおす？")) reset(); }}>🥚 そだてなおす</button>
+        <button onClick={() => { if (confirm("おいもから そだてなおす？")) reset(); }}>🍠 そだてなおす</button>
         {/* タイトルに戻る。進捗は保存し、タイトル中は時間が止まる */}
         <button onClick={() => { actions.save(); setStarted(false); }}>🏠 タイトル</button>
       </div>

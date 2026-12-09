@@ -83,13 +83,22 @@ function Body({ form, c }) {
   }
 }
 
+// うまれる まえは さつまいも（ななめに ねている。上に ちいさな め）。キーは "egg" のまま
 function Egg({ c }) {
   return (
     <>
-      <ellipse cx="50" cy="58" rx="28" ry="34" fill={c} stroke="#d9c38a" strokeWidth="3" />
-      <path d="M30 55 l8 -6 l8 6 l8 -6 l8 6 l8 -6" stroke="#f0a35e" strokeWidth="3" fill="none" />
-      <circle cx="42" cy="72" r="4" fill="#f6c96a" />
-      <circle cx="60" cy="40" r="3" fill="#f6c96a" />
+      <g transform="rotate(-20 50 62)">
+        <path d="M10 62 l-6 3 M90 60 l6 -3" stroke="#7a2b57" strokeWidth="3" strokeLinecap="round" />
+        <path d="M10 62 Q20 40 50 40 Q82 40 90 60 Q80 84 50 84 Q20 84 10 62Z" fill={c} stroke="#7a2b57" strokeWidth="3" />
+        <path d="M32 42 q-5 20 0 40 M66 41 q5 21 0 41" stroke="#7a2b57" strokeWidth="2" fill="none" opacity=".35" />
+        <path d="M44 52 l6 1 M56 72 l6 -1 M24 66 l5 1 M74 56 l5 -1" stroke="#5c1f42" strokeWidth="2" strokeLinecap="round" opacity=".5" />
+        <ellipse cx="40" cy="49" rx="13" ry="3.5" fill="#fff" opacity=".25" />
+        <path d="M50 41 q0 -6 2 -10" stroke="#4f9a3c" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path d="M52 31 q8 -8 14 -4 q-6 8 -14 4Z" fill="#7ccf63" />
+        <path d="M51 33 q-8 -6 -13 -1 q6 6 13 1Z" fill="#6cbf5a" />
+      </g>
+      <circle cx="20" cy="30" r="3" fill="#ffd36e" />
+      <circle cx="84" cy="80" r="2.5" fill="#ffd36e" />
     </>
   );
 }

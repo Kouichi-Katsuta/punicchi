@@ -4,13 +4,13 @@ export const FORMS = {
   egg:    { name: "おいも",           stage: 0, color: "#b0447e", next: ["baby"],
             desc: "ほかほかの ふしぎな さつまいも。なかで なにかが ことこと うごいている…", hint: "みんな ここから はじまるよ" },
   baby:   { name: "ぷにベビー",       stage: 1, color: "#ffe08a", next: ["childG", "childB"],
-            desc: "うまれた ばかりの ぷにっち。なんでも くちに いれたがる くいしんぼう。", hint: "おいもを みまもっていると うまれるよ" },
+            desc: "うまれた ばかりの おいもっち。なんでも くちに いれたがる くいしんぼう。", hint: "おいもを みまもっていると うまれるよ" },
   childG: { name: "ぷにまる",         stage: 2, color: "#8fd3ff", next: ["adultS", "adultG", "adultB"], // よく世話された
             desc: "まんまるで げんき いっぱい。うれしいと みみを ぱたぱた させる。", hint: "ベビーを ていねいに おせわすると…？" },
   childB: { name: "とげぷに",         stage: 2, color: "#b49ad6", next: ["adultG", "adultB"], // 世話がいまいち
             desc: "ちょっぴり ひねくれもの。とげとげは さみしい きもちの しるし。", hint: "ベビーの おせわが すこし たりないと…？" },
   adultS: { name: "きらぷにドラゴン", stage: 3, color: "#ffb3d1", next: [], // 最高のお世話
-            desc: "でんせつの ぷにっち。きらきらの つばさで そらを とぶ ゆめを みる。", hint: "ぷにまるを さいこうに おせわすると…？" },
+            desc: "でんせつの おいもっち。きらきらの つばさで そらを とぶ ゆめを みる。", hint: "ぷにまるを さいこうに おせわすると…？" },
   adultG: { name: "もこぷに",         stage: 3, color: "#9be7a8", next: [], // ふつうに良い
             desc: "もこもこの からだが じまん。いっしょに いると ぽかぽか する。", hint: "こどもを しっかり おせわすると…？" },
   adultB: { name: "やみぷに",         stage: 3, color: "#6c6c8a", next: [], // お世話不足

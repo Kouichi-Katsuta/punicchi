@@ -5,7 +5,7 @@ import { useGame } from "./hooks/useGame.js";
 import { useFitScale } from "./hooks/useFitScale.js";
 import Pet from "./components/Pet.jsx";
 import StatusBars from "./components/StatusBars.jsx";
-import { EvolutionDialog, GameOverDialog, PlayGame } from "./components/Overlays.jsx";
+import { EvolutionDialog, PlayGame, ResultDialog } from "./components/Overlays.jsx";
 import TitleScreen from "./components/TitleScreen.jsx";
 import DexPage from "./components/DexPage.jsx";
 
@@ -21,7 +21,8 @@ export default function App() {
 
   const form = FORMS[state.form];
   const isEgg = state.form === "egg";
-  const disabled = state.sleeping || isEgg || state.dead;
+  const over = state.dead || !!state.end; // 育成おわり（たびだち / ゲームオーバー）
+  const disabled = state.sleeping || isEgg || over;
   const dirtCount = state.clean < 30 ? 3 : state.clean < 60 ? 1 : 0;
 
   const startPlay = () => { if (actions.canPlay()) setModal("play"); };
@@ -29,14 +30,15 @@ export default function App() {
 
   // 表示するオーバーレイ（優先度順）
   let overlay = null;
-  if (state.dead) overlay = <GameOverDialog form={state.form} onReset={reset} />;
+  if (over) overlay = null; // けっかは 全画面の ResultDialog で出す
   else if (evolution) overlay = <EvolutionDialog {...evolution} onClose={actions.closeEvolution} />;
   else if (modal === "play") overlay = <PlayGame onFinish={(w) => { actions.finishPlay(w); setModal(null); }} />;
 
   return (
     <>
     {!started && <TitleScreen state={state} onStart={() => setStarted(true)} onDex={() => setDexOpen(true)} />}
-    {dexOpen && <DexPage seen={state.seen} current={state.dead ? null : state.form} onClose={closeDex} />}
+    {dexOpen && <DexPage seen={state.seen} history={state.history} current={over ? null : state.form} onClose={closeDex} />}
+    {started && over && <ResultDialog state={state} onReset={reset} />}
     <footer className="copyright">© OimoNana　ver {__APP_VERSION__}</footer>
     <div className="device" ref={deviceRef} style={{ transform: `scale(${scale})` }}>
       <div className="title">おいもっち</div>
@@ -64,7 +66,7 @@ export default function App() {
         <button disabled={disabled} onClick={actions.feed}>🍙<span>ごはん</span></button>
         <button disabled={disabled} onClick={startPlay}>⚽<span>あそぶ</span></button>
         <button disabled={disabled} onClick={actions.bath}>🛁<span>おふろ</span></button>
-        <button disabled={isEgg || state.dead} onClick={actions.toggleSleep}>
+        <button disabled={isEgg || over} onClick={actions.toggleSleep}>
           {state.sleeping ? <>☀️<span>おきる</span></> : <>🌙<span>ねる</span></>}
         </button>
       </div>

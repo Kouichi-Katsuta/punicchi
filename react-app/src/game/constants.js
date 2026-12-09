@@ -19,8 +19,10 @@ export const FORMS = {
 
 export const STAGE_NAMES = ["おいも", "ベビー期", "こども期", "おとな期"];
 
-// 進化までの時間（秒）。テスト用に短め
-export const EVOLVE_AT = { egg: 15, baby: 120, child: 300 };
+// 進化までの時間（秒）。テスト用に短め。tabidachi = おとなが たびだつ（育成おわり）年齢
+export const EVOLVE_AT = { egg: 15, baby: 120, child: 300, tabidachi: 600 };
+export const HISTORY_MAX = 10; // ずかんに のこす「これまでの きろく」の件数
+export const SHARE_URL = "https://kouichi-katsuta.github.io/punicchi/"; // X シェアに のせる ゲームの URL
 
 export const STAT_KEYS = ["hunger", "happy", "clean", "energy"];
 

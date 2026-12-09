@@ -131,6 +131,22 @@
   .dex-mini svg { width:40px; height:40px; }
   .dex-detail .dex-mini span { font-size:10px; margin:0; color:#2f3b2a; }
   .dex-hint { font-size:12px; line-height:1.6; background:#fff4b8; border-radius:12px; padding:8px 12px; margin-top:14px; text-align:left; }
+  .dex-hist { background:#fff; border-radius:14px; padding:8px 10px; margin-bottom:8px; box-shadow:0 3px 0 #e2cdb6; }
+  .dex-hist-head { display:flex; justify-content:space-between; font-size:12px; font-weight:bold; color:#9a5530; }
+  .dex-hist-head span { font-weight:normal; color:#a88a70; font-size:11px; }
+  .dex-hist-route { display:flex; align-items:center; gap:2px; margin:4px 0; }
+  .dex-hist-route svg { width:40px; height:40px; }
+  .dex-hist-foot { font-size:11px; color:#5a4a3a; }
+  /* ===== 育成おわりの けっか（.dex-detail / .dex-sheet を流用） ===== */
+  .res-emoji { font-size:40px; }
+  .res-route { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; }
+  .dex-detail .res-route .dex-mini { flex-direction:column; min-width:0; padding:4px 6px; }
+  .res-route .dex-mini svg { width:44px; height:44px; }
+  .res-stats { display:flex; gap:10px; margin:14px 0 4px; }
+  .res-stats div { flex:1; display:flex; flex-direction:column; gap:2px; background:#fff8fb; border-radius:12px; padding:8px 4px; font-size:11px; }
+  .res-stats b { font-size:18px; color:#c8602a; }
+  .dex-detail .res-share { width:100%; margin-top:12px; padding:12px; border-radius:16px; flex-direction:row; background:#111; color:#fff; font-size:15px; font-weight:bold; }
+  .dex-detail .res-again { width:100%; margin-top:8px; padding:10px; border-radius:16px; flex-direction:row; background:#fff4b8; box-shadow:0 4px 0 #d8b94a; font-size:14px; }
   /* 背の低い画面（よこ向きスマホなど）ではタイトルをぎゅっと詰める */
   @media (max-height:560px) {
     .title-screen { gap:10px; padding-bottom:32px; }
@@ -166,6 +182,8 @@
   </div>
 </div>
 <div class="dex-detail" id="dexDetail"><div class="dex-sheet" id="dexSheet"></div></div>
+<!-- 育成おわりの けっか（そだてた ルート・X シェア） -->
+<div class="dex-detail" id="resultModal"><div class="dex-sheet" id="resultSheet"></div></div>
 <div class="copyright" id="copyright"></div>
 <div class="device">
   <div class="title">おいもっち</div>
@@ -215,18 +233,34 @@ const FORMS = {
   adultB: { name:"やみぷに",     stage:3, color:"#6c6c8a", next:[],  // お世話不足
             desc:"よるが だいすき。ほんとうは もっと かまって ほしい みたい。", hint:"おせわが たりないと…？" },
 };
-// 進化までの時間（秒）
-const EVOLVE_AT = { egg:15, baby:120, child:300 };
+// 進化までの時間（秒）。tabidachi = おとなが たびだつ（育成おわり）年齢
+const EVOLVE_AT = { egg:15, baby:120, child:300, tabidachi:600 };
+const HISTORY_MAX = 10;   // ずかんに のこす「これまでの きろく」の件数
 
 const $ = id => document.getElementById(id);
 let S;  // ゲーム状態
+//   route: そだてた ルート [{ form, age, score }]（進化ごとに追加）
+//   lifeSum / lifeN: 一生ぶんの お世話スコア（進化でリセットしない）
+//   end: null | "tabidachi"（たびだち） | "dead"（ゲームオーバー）
+//   history: これまでの きろく（リセット後も引き継ぐ）
 
 function newGame() {
   S = { form:"egg", age:0, hunger:80, happy:80, clean:80, energy:80,
-        sleeping:false, careSum:0, careN:0, dirt:0, dead:false, seen:["egg"] };
+        sleeping:false, careSum:0, careN:0, dirt:0, dead:false, seen:["egg"],
+        route:[{ form:"egg", age:0, score:null }], lifeSum:0, lifeN:0, end:null, history:[] };
 }
 function load() {
-  try { const d = JSON.parse(localStorage.getItem("punicchi")); if (d && d.form) { S = d; return; } } catch(e) {}
+  try {
+    const d = JSON.parse(localStorage.getItem("punicchi"));
+    if (d && d.form) {
+      S = d;
+      // ルート記録より前のセーブデータ：わかる範囲でルートを作る（おとなの場合、こども期は不明）
+      if (!S.route) S.route = ["egg", "baby", S.form].filter((k, i, a) => FORMS[k].stage <= FORMS[S.form].stage && a.indexOf(k) === i)
+                                .map(form => ({ form, age:null, score:null }));
+      S.history ??= []; S.lifeSum ??= 0; S.lifeN ??= 0; S.end ??= (S.dead ? "dead" : null);
+      return;
+    }
+  } catch(e) {}
   newGame();
 }
 function save() { try { localStorage.setItem("punicchi", JSON.stringify(S)); } catch(e) {} }
@@ -333,9 +367,9 @@ function render() {
   const stageName = ["おいも","ベビー期","こども期","おとな期"][f.stage];
   $("info").textContent = `${f.name}（${stageName}）  ${Math.floor(S.age/60)}分${S.age%60}秒`;
   $("screen").classList.toggle("night", S.sleeping);
-  const isEgg = S.form === "egg";
-  ["feed","play","bath"].forEach(a => $("btn-"+a).disabled = S.sleeping || isEgg || S.dead);
-  $("btn-sleep").disabled = isEgg || S.dead;
+  const isEgg = S.form === "egg", over = S.dead || !!S.end;
+  ["feed","play","bath"].forEach(a => $("btn-"+a).disabled = S.sleeping || isEgg || over);
+  $("btn-sleep").disabled = isEgg || over;
   $("btn-sleep").innerHTML = S.sleeping ? "☀️<span>おきる</span>" : "🌙<span>ねる</span>";
   // よごれ表示
   const layer = $("dirtLayer"); layer.innerHTML = "";
@@ -429,9 +463,13 @@ function nextRound() {
 
 // ===== 進化 =====
 function careScore() { return S.careN ? S.careSum / S.careN : 50; }
-function evolve(to) {
+function lifeScore() { return S.lifeN ? Math.round(S.lifeSum / S.lifeN) : null; }   // 一生ぶんの お世話スコア
+const fmtAge = a => `${Math.floor(a/60)}分${a%60}秒`;
+// score: 進化を きめた ときの お世話スコア（ルートに記録する）
+function evolve(to, score = null) {
   const from = FORMS[S.form].name;
   S.form = to; if (!S.seen.includes(to)) S.seen.push(to);
+  S.route.push({ form:to, age:S.age, score: score == null ? null : Math.round(score) });
   const o = $("overlay");
   o.innerHTML = `<div style="font-size:30px">✨</div><div>${from} は</div>
     <div style="font-size:20px;font-weight:bold">${FORMS[to].name}</div><div>にしんかした！</div><button id="ok">OK</button>`;
@@ -439,18 +477,20 @@ function evolve(to) {
   render(); save();
 }
 function checkEvolve() {
+  if (S.dead || S.end) return;
   const avg = careScore();
   if (S.form === "egg" && S.age >= EVOLVE_AT.egg) { S.careSum = 0; S.careN = 0; evolve("baby"); }
-  else if (S.form === "baby" && S.age >= EVOLVE_AT.baby) { const r = avg >= 60 ? "childG" : "childB"; S.careSum=0; S.careN=0; evolve(r); }
+  else if (S.form === "baby" && S.age >= EVOLVE_AT.baby) { const r = avg >= 60 ? "childG" : "childB"; S.careSum=0; S.careN=0; evolve(r, avg); }
   else if (FORMS[S.form].stage === 2 && S.age >= EVOLVE_AT.child) {
     const good = S.form === "childG";
-    evolve(avg >= 75 && good ? "adultS" : avg >= 55 ? "adultG" : "adultB");
+    evolve(avg >= 75 && good ? "adultS" : avg >= 55 ? "adultG" : "adultB", avg);
   }
+  else if (FORMS[S.form].stage === 3 && S.age >= EVOLVE_AT.tabidachi) finish("tabidachi");
 }
 
 // ===== 時間経過（1秒ごと） =====
 function tick() {
-  if (S.dead || $("dexPage").classList.contains("show")) return;   // ずかんを開いているあいだは時間を止める
+  if (S.dead || S.end || $("dexPage").classList.contains("show")) return;   // ずかんを開いているあいだは時間を止める
   S.age++;
   if (S.form !== "egg") {
     if (S.sleeping) {
@@ -461,7 +501,8 @@ function tick() {
       S.clean  = clamp(S.clean - 0.4);  S.energy = clamp(S.energy - 0.35);
       if (S.clean < 30) S.happy = clamp(S.happy - 0.3);
     }
-    S.careSum += (S.hunger + S.happy + S.clean + S.energy) / 4; S.careN++;
+    const care = (S.hunger + S.happy + S.clean + S.energy) / 4;
+    S.careSum += care; S.careN++; S.lifeSum += care; S.lifeN++;
     if (S.hunger <= 0 && S.happy <= 0) gameOver();
     else if (!S.sleeping && S.age % 15 === 0) {
       if (S.hunger < 25) say("おなかすいた…🍙");
@@ -473,13 +514,49 @@ function tick() {
   checkEvolve(); render();
   if (S.age % 5 === 0) save();
 }
-function gameOver() {
-  S.dead = true; save();
-  const o = $("overlay");
-  o.innerHTML = `<div style="font-size:30px">👼</div><div>${FORMS[S.form].name} は<br>おそらへ旅立ってしまった…</div><button id="ok">🥚</button>`;
-  o.classList.add("show"); $("ok").onclick = reset;
+function gameOver() { finish("dead"); }
+
+// ===== 育成おわり（たびだち / ゲームオーバー）→ ルートを きろくして けっかを 出す =====
+function finish(end) {
+  S.end = end; if (end === "dead") S.dead = true; S.sleeping = false;
+  S.history = [{ route:S.route.map(r => r.form), end, age:S.age, score:lifeScore(), at:Date.now() }, ...S.history].slice(0, HISTORY_MAX);
+  render(); save(); showResult();
 }
-function reset() { const seen = S ? S.seen : ["egg"]; newGame(); S.seen = seen; $("overlay").classList.remove("show"); render(); save(); say("あたらしい おいもだ！"); }
+const SHARE_URL = "https://kouichi-katsuta.github.io/punicchi/";   // シェアに のせる ゲームの URL
+function showResult() {
+  const end = S.end || "dead", name = FORMS[S.form].name, score = lifeScore();
+  const head = end === "tabidachi"
+    ? `<div class="res-emoji">🌈</div><div class="dex-big">たびだち</div>
+       <p class="dex-desc">${name} は りっぱに そだって<br>あたらしい せかいへ たびだって いった！</p>`
+    : `<div class="res-emoji">👼</div><div class="dex-big">おわかれ</div>
+       <p class="dex-desc">${name} は<br>おそらへ たびだって しまった…</p>`;
+  const route = S.route.map((r, i) => (i ? `<span class="dex-arrow">▶</span>` : "") +
+    `<div class="dex-mini" style="--c:${FORMS[r.form].color}"><svg viewBox="0 0 100 100">${petSvg(r.form, "normal")}</svg><span>${FORMS[r.form].name}</span></div>`).join("");
+  $("resultSheet").innerHTML = `${head}
+    <div class="dex-label">そだてた ルート</div>
+    <div class="res-route">${route}</div>
+    <div class="res-stats"><div>⏱ そだてた じかん<b>${fmtAge(S.age)}</b></div><div>💗 おせわ スコア<b>${score ?? "-"}</b></div></div>
+    <button class="res-share" id="resShare">𝕏 で シェア</button>
+    <button class="res-again" id="resAgain">🍠 あたらしく そだてる</button>`;
+  $("resShare").onclick = shareToX;
+  $("resAgain").onclick = reset;
+  $("resultModal").classList.add("show");
+}
+// X の とうこう画面を ひらく（文章と URL を入れておく。API キーは いらない）
+function shareToX() {
+  const names = S.route.map(r => FORMS[r.form].name).join(" → ");
+  const last = FORMS[S.form].name, score = lifeScore();
+  const text = `🍠 おいもっち そだて きろく\n${names}\n` +
+    (S.end === "tabidachi" ? `${last} が たびだったよ！` : `${last} と おわかれ…`) +
+    `\n⏱ ${fmtAge(S.age)}　💗 おせわスコア ${score ?? "-"}\n#おいもっち`;
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(SHARE_URL)}`, "_blank", "noopener");
+}
+function reset() {
+  const seen = S ? S.seen : ["egg"], history = S ? S.history : [];
+  newGame(); S.seen = seen; S.history = history;
+  $("overlay").classList.remove("show"); $("resultModal").classList.remove("show");
+  render(); save(); say("あたらしい おいもだ！");
+}
 
 // ===== ずかん =====
 // 全画面のページ。カードをタップすると詳細（せつめい・ひょうじょう・しんか・ヒント）を出す
@@ -499,13 +576,24 @@ function renderDex() {
     <section class="dex-sec"><h3>${label}</h3><div class="dex-cards">
       ${keys.filter(k => FORMS[k].stage === st).map(dexCard).join("")}
     </div></section>`).join("")
+    + dexHistory()
     + (n === keys.length ? `<div class="dex-complete">🎉 ずかん コンプリート！ 🎉</div>` : "");
   $("dexBody").querySelectorAll("[data-k]").forEach(b => b.onclick = () => showDexDetail(b.dataset.k));
+}
+// これまでの きろく（たびだち / おわかれ した こ の ルート）
+function dexHistory() {
+  if (!S.history.length) return "";
+  return `<section class="dex-sec"><h3>📜 これまでの きろく</h3>${S.history.map(h => `
+    <div class="dex-hist">
+      <div class="dex-hist-head">${h.end === "tabidachi" ? "🌈 たびだち" : "👼 おわかれ"}<span>${new Date(h.at).toLocaleDateString("ja-JP")}</span></div>
+      <div class="dex-hist-route">${h.route.map(k => `<svg viewBox="0 0 100 100">${petSvg(k, "normal")}</svg>`).join(`<span class="dex-arrow">▶</span>`)}</div>
+      <div class="dex-hist-foot">${FORMS[h.route.at(-1)].name}・${fmtAge(h.age)}・おせわスコア ${h.score ?? "-"}</div>
+    </div>`).join("")}</section>`;
 }
 function dexCard(k) {
   const seen = isSeen(k);
   return `<button class="dex-card ${seen ? "" : "unseen"}" data-k="${k}" style="--c:${FORMS[k].color}">
-    ${S.form === k && !S.dead ? `<span class="dex-now">いまの こ</span>` : ""}
+    ${S.form === k && !S.dead && !S.end ?`<span class="dex-now">いまの こ</span>` : ""}
     <span class="dex-no">${dexNo(k)}</span>
     <svg viewBox="0 0 100 100">${petSvg(k, "normal")}</svg>
     <span class="dex-name">${seen ? FORMS[k].name : "？？？"}</span></button>`;
@@ -567,7 +655,7 @@ function initTitle() {   // 起動時に 1 回だけ
 function showTitle() {
   $("titleScreen").classList.remove("hide");
   syncTitlePet();   // いまの子をタイトルにも表示
-  $("btn-start").textContent = S.age > 0 && !S.dead ? "つづきから" : "はじめる";
+  $("btn-start").textContent = S.age > 0 && !S.dead && !S.end ? "つづきから" : "はじめる";
 }
 function syncTitlePet() {
   if (!$("titleScreen").classList.contains("hide")) $("titlePet").innerHTML = $("pet").innerHTML;
@@ -575,7 +663,7 @@ function syncTitlePet() {
 let tickTimer = null;
 function startGame() {
   $("titleScreen").classList.add("hide");
-  if (S.dead) gameOver(); else say(S.form === "egg" ? "おいもから なにか うまれそう…" : "おかえり！");
+  if (S.end) showResult(); else say(S.form === "egg" ? "おいもから なにか うまれそう…" : "おかえり！");
   clearInterval(tickTimer);
   tickTimer = setInterval(tick, 1000);   // タイトル中は時間をすすめない
 }

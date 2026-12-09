@@ -8,7 +8,7 @@ function reducer(state, action) {
     case "BATH":         return L.bath(state);
     case "TOGGLE_SLEEP": return L.toggleSleep(state);
     case "PLAY_RESULT":  return L.playResult(state, action.wins);
-    case "RESET":        return L.createInitialState(state.seen);
+    case "RESET":        return L.createInitialState(state.seen, state.history);
     default:             return state;
   }
 }
@@ -70,7 +70,7 @@ export function useGame({ started = true, paused = false } = {}) {
       const hint = L.hintMessage(state);
       if (hint) say(hint);
     }
-    if (state.age % 5 === 0 || state.age === p.age || p.form !== state.form) L.saveState(state);
+    if (state.age % 5 === 0 || state.age === p.age || p.form !== state.form || p.end !== state.end) L.saveState(state);
     prev.current = state;
   }, [state, say]);
 

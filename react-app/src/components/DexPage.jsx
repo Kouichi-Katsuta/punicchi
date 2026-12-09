@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { FORMS } from "../game/constants.js";
+import { fmtAge } from "../game/logic.js";
 import Pet from "./Pet.jsx";
 
 // ずかん：全画面のページ。タイトル画面・ゲーム中のどちらからも開ける
@@ -14,7 +15,8 @@ function Mini({ form, size, mood = "normal" }) {
   return <Pet form={form} size={size} sad={mood === "sad"} sleeping={mood === "sleep"} anim="still" className="static" />;
 }
 
-export default function DexPage({ seen, current, onClose }) {
+// history: これまでの きろく（たびだち / おわかれ した こ の ルート）
+export default function DexPage({ seen, history = [], current, onClose }) {
   const [sel, setSel] = useState(null);
   const isSeen = (k) => seen.includes(k);
   const n = KEYS.filter(isSeen).length;
@@ -56,6 +58,30 @@ export default function DexPage({ seen, current, onClose }) {
               </div>
             </section>
           ))}
+          {history.length > 0 && (
+            <section className="dex-sec">
+              <h3>📜 これまでの きろく</h3>
+              {history.map((h) => (
+                <div className="dex-hist" key={h.at}>
+                  <div className="dex-hist-head">
+                    {h.end === "tabidachi" ? "🌈 たびだち" : "👼 おわかれ"}
+                    <span>{new Date(h.at).toLocaleDateString("ja-JP")}</span>
+                  </div>
+                  <div className="dex-hist-route">
+                    {h.route.map((k, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && <span className="dex-arrow">▶</span>}
+                        <Mini form={k} size={40} />
+                      </Fragment>
+                    ))}
+                  </div>
+                  <div className="dex-hist-foot">
+                    {FORMS[h.route.at(-1)].name}・{fmtAge(h.age)}・おせわスコア {h.score ?? "-"}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
           {n === KEYS.length && <div className="dex-complete">🎉 ずかん コンプリート！ 🎉</div>}
         </div>
       </div>

@@ -150,4 +150,23 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .dex-detail .dex-mini.cur { outline:2px solid #ff7fb0; }
 .dex-mini svg { width:40px; height:40px; }
 .dex-detail .dex-mini span { font-size:10px; margin:0; color:#2f3b2a; }
+.dex-hist { background:#fff; border-radius:14px; padding:8px 10px; margin-bottom:8px; box-shadow:0 3px 0 #e2cdb6; }
+.dex-hist-head { display:flex; justify-content:space-between; font-size:12px; font-weight:bold; color:#9a5530; }
+.dex-hist-head span { font-weight:normal; color:#a88a70; font-size:11px; }
+.dex-hist-route { display:flex; align-items:center; gap:2px; margin:4px 0; }
+.dex-hist-route svg { width:40px; height:40px; }
+.dex-hist-foot { font-size:11px; color:#5a4a3a; }
+
+/* ===== 育成おわりの けっか（.dex-detail / .dex-sheet を流用） ===== */
+.res-emoji { font-size:40px; }
+.res-route { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px; }
+.dex-detail .res-route .dex-mini { flex-direction:column; min-width:0; padding:4px 6px; }
+.res-route .dex-mini svg { width:44px; height:44px; }
+.res-stats { display:flex; gap:10px; margin:14px 0 4px; }
+.res-stats div { flex:1; display:flex; flex-direction:column; gap:2px; background:#fff8fb; border-radius:12px; padding:8px 4px; font-size:11px; }
+.res-stats b { font-size:18px; color:#c8602a; }
+.dex-detail .res-share { width:100%; margin-top:12px; padding:12px; border-radius:16px; background:#111; color:#fff; font-size:15px; font-weight:bold; }
+.dex-detail .res-again { width:100%; margin-top:8px; padding:10px; border-radius:16px; background:#fff4b8; box-shadow:0 4px 0 #d8b94a; font-size:14px; }
+.dex-detail .res-again:active { transform:translateY(3px); box-shadow:0 1px 0 #d8b94a; }
+
 .dex-hint { font-size:12px; line-height:1.6; background:#fff4b8; border-radius:12px; padding:8px 12px; margin-top:14px; text-align:left; }

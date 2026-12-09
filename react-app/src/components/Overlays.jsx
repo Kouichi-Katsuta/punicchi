@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { FORMS, QUIZ } from "../game/constants.js";
+import { fmtAge, lifeScore, shareUrl } from "../game/logic.js";
 import Pet from "./Pet.jsx";
 
 function Overlay({ children }) {
@@ -69,12 +70,46 @@ export function EvolutionDialog({ from, to, onClose }) {
   );
 }
 
-export function GameOverDialog({ form, onReset }) {
+// 育成おわり（たびだち / ゲームオーバー）の けっか。そだてた ルートと X シェア
+// 本体（.device）は縮小されるので、ずかん詳細と同じ全画面のシート（.dex-detail / .dex-sheet）で出す
+export function ResultDialog({ state, onReset }) {
+  const name = FORMS[state.form].name;
+  const score = lifeScore(state);
   return (
-    <Overlay>
-      <div style={{ fontSize: 30 }}>👼</div>
-      <div>{FORMS[form].name} は<br />おそらへ旅立ってしまった…</div>
-      <button className="pill big" onClick={onReset}>🥚</button>
-    </Overlay>
+    <div className="dex-detail">
+      <div className="dex-sheet">
+        {state.end === "tabidachi" ? (
+          <>
+            <div className="res-emoji">🌈</div>
+            <div className="dex-big">たびだち</div>
+            <p className="dex-desc">{name} は りっぱに そだって<br />あたらしい せかいへ たびだって いった！</p>
+          </>
+        ) : (
+          <>
+            <div className="res-emoji">👼</div>
+            <div className="dex-big">おわかれ</div>
+            <p className="dex-desc">{name} は<br />おそらへ たびだって しまった…</p>
+          </>
+        )}
+        <div className="dex-label">そだてた ルート</div>
+        <div className="res-route">
+          {state.route.map((r, i) => (
+            <Fragment key={i}>
+              {i > 0 && <span className="dex-arrow">▶</span>}
+              <div className="dex-mini" style={{ "--c": FORMS[r.form].color }}>
+                <Pet form={r.form} size={44} anim="still" className="static" />
+                <span>{FORMS[r.form].name}</span>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+        <div className="res-stats">
+          <div>⏱ そだてた じかん<b>{fmtAge(state.age)}</b></div>
+          <div>💗 おせわ スコア<b>{score ?? "-"}</b></div>
+        </div>
+        <button className="res-share" onClick={() => window.open(shareUrl(state), "_blank", "noopener")}>𝕏 で シェア</button>
+        <button className="res-again" onClick={onReset}>🍠 あたらしく そだてる</button>
+      </div>
+    </div>
   );
 }

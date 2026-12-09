@@ -7,7 +7,7 @@ const LOGO_SRC = `${import.meta.env.BASE_URL}logo.svg`;
 
 export default function TitleScreen({ state, onStart, onDex }) {
   const [logoFailed, setLogoFailed] = useState(false);
-  const hasSave = state.age > 0 && !state.dead;
+  const hasSave = state.age > 0 && !state.dead && !state.end;
 
   return (
     <div className="title-screen">

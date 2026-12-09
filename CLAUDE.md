@@ -43,6 +43,15 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 - お世話スコア = 各ステータス平均の時間平均（`careSum / careN`）。進化ごとにリセット
 - 判定は `checkEvolve()`、演出は `evolve()`
 
+### たびだち（育成おわり）と ルート記録
+- おとなが `EVOLVE_AT.tabidachi`（600 秒）になると「たびだち」で育成おわり。ゲームオーバーも育成おわりとして同じ けっか画面を出す（`finish(end)` → `showResult()`）
+- `S.end` は `null` / `"tabidachi"` / `"dead"`。おわったあとは `tick()` を止め、操作を無効化
+- `S.route` に進化ごとの `{ form, age, score }` を記録（score は進化を決めたときのお世話スコア）。けっか画面の スコアは一生ぶんの平均 `lifeSum / lifeN`
+- けっか画面の「𝕏 で シェア」は `https://x.com/intent/post` を開くだけ（文章＋`SHARE_URL`。画像は添付できない）
+- おわるたびに `S.history`（最新 `HISTORY_MAX` = 10 件）に追加し、ずかんの「これまでの きろく」に表示。`seen` と同じくリセット後も引き継ぐ
+- ルート記録より前のセーブデータは、読み込み時にわかる範囲でルートを補う
+- React 版はロジックが `game/logic.js`（`finish` / `shareUrl` / `lifeScore`）、画面が `components/Overlays.jsx` の `ResultDialog`
+
 ### 描画
 - キャラクターは `drawPet()` が形態ごとに SVG を組み立てて描画
 - `assets/pets/` に `形態キー.png` / `形態キー_sad.png` / `形態キー_sleep.png` があればそちらを優先（`PET_IMG_DIR` / `petImageUrl()`）。表情別 → 形態別 → SVG の順にフォールバック。React 版は `react-app/public/pets/`（`game/petImages.js`）

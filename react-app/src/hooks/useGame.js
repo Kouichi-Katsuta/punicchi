@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import * as L from "../game/logic.js";
+import { pickLine, TALK_EVERY, TALK_SHOW_MS } from "../game/talk.js";
 
 function reducer(state, action) {
   switch (action.type) {
@@ -15,16 +16,35 @@ function reducer(state, action) {
 
 // ゲーム状態と UI 演出（メッセージ・エフェクト・アニメ）をまとめて管理するフック
 // started: タイトル画面をぬけてゲーム中か（あいさつに使う）  paused: 時間を止めるか
-export function useGame({ started = true, paused = false } = {}) {
+// quiet: キャラに しゃべらせない（あそぶ など オーバーレイを だしている とき）
+export function useGame({ started = true, paused = false, quiet = false } = {}) {
   const [state, dispatch] = useReducer(reducer, undefined, L.loadState);
   const [message, setMessage] = useState("");
   const [effects, setEffects] = useState([]);   // { id, emoji, left }
   const [anim, setAnim] = useState(null);       // "jump" | "shake" | null
   const [evolution, setEvolution] = useState(null); // { from, to }
 
+  const [bubble, setBubble] = useState(null);   // { id, text } キャラの ひとこと
+
   const msgTimer = useRef();
   const animTimer = useRef();
+  const bubbleTimer = useRef();
+  const lastLine = useRef("");
   const prev = useRef(state);
+  const quietRef = useRef(quiet);
+  quietRef.current = quiet || !!evolution;
+
+  // キャラの ひとこと（ふきだし）。しゃべったら true
+  const talk = useCallback((s) => {
+    if (quietRef.current) return false;
+    const text = pickLine(s, lastLine.current);
+    if (!text) return false;
+    lastLine.current = text;
+    setBubble({ id: Math.random(), text });
+    clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = setTimeout(() => setBubble(null), TALK_SHOW_MS);
+    return true;
+  }, []);
 
   const say = useCallback((text) => {
     setMessage(text);
@@ -70,9 +90,10 @@ export function useGame({ started = true, paused = false } = {}) {
       const hint = L.hintMessage(state);
       if (hint) say(hint);
     }
+    if (state.age !== p.age && state.age % TALK_EVERY === 0) talk(state); // なにも しなくても ときどき しゃべる
     if (state.age % 5 === 0 || state.age === p.age || p.form !== state.form || p.end !== state.end) L.saveState(state);
     prev.current = state;
-  }, [state, say]);
+  }, [state, say, talk]);
 
   const actions = {
     feed() {
@@ -98,9 +119,13 @@ export function useGame({ started = true, paused = false } = {}) {
     reset() {
       dispatch({ type: "RESET" }); setEvolution(null); say("あたらしい おいもだ！");
     },
+    // キャラを タッチ／クリック したとき（ねている ときは ねごと）
+    tapPet() {
+      if (talk(state) && !state.sleeping) animate("jump");
+    },
     closeEvolution: () => setEvolution(null),
     save: () => L.saveState(state), // タイトルに戻るときなどに、いまの進捗を保存する
   };
 
-  return { state, message, effects, anim, evolution, actions };
+  return { state, message, bubble, effects, anim, evolution, actions };
 }

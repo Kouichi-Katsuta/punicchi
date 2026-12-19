@@ -43,6 +43,12 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 - お世話スコア = 各ステータス平均の時間平均（`careSum / careN`）。進化ごとにリセット
 - 判定は `checkEvolve()`、演出は `evolve()`
 
+### ひとこと（キャラのセリフ）
+- こども期以降（`TALK_MIN_STAGE` = 2）のキャラは、タッチ／クリック（`$("pet").onclick`）と `TALK_EVERY`（20 秒）ごとに、キャラの上のふきだし（`#bubble`）で一言しゃべる（`talk()`）。表示時間は `TALK_SHOW_MS`
+- セリフは `TALK[形態キー]` に きもち別（`normal` / `sad` / `sleep`）の配列で定義し、ランダムに選ぶ（同じセリフは続けて出さない）。`sad` は困り顔と同じ条件、`sleep` は睡眠中の寝言。ない きもちは `normal` を使い、キャラごとなければしゃべらない
+- オーバーレイ（あそぶ・進化）表示中は自動ではしゃべらない
+- React 版は `game/talk.js`（`TALK` / `pickLine()`）、`useGame` の `bubble` と `actions.tapPet()`。セリフを変えたら両方そろえる
+
 ### たびだち（育成おわり）と ルート記録
 - おとなが `EVOLVE_AT.tabidachi`（600 秒）になると「たびだち」で育成おわり。ゲームオーバーも育成おわりとして同じ けっか画面を出す（`finish(end)` → `showResult()`）
 - `S.end` は `null` / `"tabidachi"` / `"dead"`。おわったあとは `tick()` を止め、操作を無効化
@@ -77,7 +83,7 @@ childG/childB ─(300秒)→ adultS（childG かつ スコア≥75）
 
 ## 開発メモ
 
-- 新しい形態を追加するときは `FORMS` に定義（`desc` / `hint` / `next` も）を足し、`drawPet()` の `switch` に SVG を追加、`checkEvolve()` に分岐条件を追加する
+- 新しい形態を追加するときは `FORMS` に定義（`desc` / `hint` / `next` も）と `TALK` にセリフを足し、`drawPet()` の `switch` に SVG を追加、`checkEvolve()` に分岐条件を追加する
 - バランス調整は `tick()` 内の減少量と各アクションの増減値で行う
 - UI テキストはひらがな中心（子どもでも読めるトーン）を維持する
 - 動作確認はブラウザで開き、開発者ツールで `localStorage.removeItem("punicchi")` するとまっさらな状態から試せる

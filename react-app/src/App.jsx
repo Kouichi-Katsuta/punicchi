@@ -14,8 +14,8 @@ const DIRT_POS = [[40, 220], [250, 230], [70, 150]];
 export default function App() {
   const [started, setStarted] = useState(false); // タイトル画面をぬけたか
   const [dexOpen, setDexOpen] = useState(false); // ずかんページ（タイトルからも開ける）。開いているあいだは時間を止める
-  const { state, message, effects, anim, evolution, actions } = useGame({ started, paused: !started || dexOpen });
   const [modal, setModal] = useState(null); // "play" | null
+  const { state, message, bubble, effects, anim, evolution, actions } = useGame({ started, paused: !started || dexOpen, quiet: modal !== null });
   const closeDex = useCallback(() => setDexOpen(false), []);
   const [deviceRef, scale] = useFitScale(16, 24 + 60); // 24px = 下のコピーライト、60px = さつまいもの上下の先っぽ（はみ出し分）
 
@@ -53,7 +53,8 @@ export default function App() {
         ))}
         {state.sleeping && <div className="zzz">💤</div>}
 
-        <Pet form={state.form} sleeping={state.sleeping} sad={isSad(state)} anim={anim} />
+        <Pet form={state.form} sleeping={state.sleeping} sad={isSad(state)} anim={anim} onClick={actions.tapPet} />
+        {bubble && <div key={bubble.id} className="bubble">{bubble.text}</div>}
 
         {effects.map((e) => (
           <div key={e.id} className="fx" style={{ left: e.left, top: 120 }}>{e.emoji}</div>

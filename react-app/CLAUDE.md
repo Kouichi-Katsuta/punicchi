@@ -29,6 +29,7 @@ src/
   game/
     constants.js         FORMS（形態定義）、EVOLVE_AT、ステータス表示情報など
     logic.js             純粋関数のゲームロジック（tick / feed / bath / 進化判定 / 保存）
+    talk.js              キャラの ひとこと（TALK：形態ごと・きもち別のセリフ。pickLine でランダムに選ぶ）
     petImages.js         キャラ画像の差し替え（public/pets/ の PNG を探し、無ければ SVG にフォールバック）
   hooks/
     useGame.js           useReducer で状態管理 + メッセージ・エフェクト・アニメ・進化演出
@@ -56,6 +57,7 @@ src/
 1. `game/constants.js` の `FORMS` に追加（ずかん用の `desc` / `hint` / `next` も）
 2. `components/Pet.jsx` の `Body` の `switch` に SVG を追加
 3. `game/logic.js` の `nextForm()` に進化条件を追加
+4. `game/talk.js` の `TALK` にセリフを追加（バニラ版 `index.html` の `TALK` もそろえる）
 
 ## スマホ対応
 

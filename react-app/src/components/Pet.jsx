@@ -104,13 +104,13 @@ function Egg({ c }) {
 }
 
 // キャラクター本体。size を変えればずかん等でも使える
-export default function Pet({ form, sleeping = false, sad = false, anim = null, className = "", size }) {
+export default function Pet({ form, sleeping = false, sad = false, anim = null, className = "", size, onClick }) {
   const c = FORMS[form].color;
-  const cls = ["pet", anim ?? (sleeping ? "" : "bounce"), className].filter(Boolean).join(" ");
+  const cls = ["pet", anim ?? (sleeping ? "" : "bounce"), onClick && "talkable", className].filter(Boolean).join(" ");
   const mood = form === "egg" ? "normal" : sleeping ? "sleep" : sad ? "sad" : "normal";
   const imgUrl = usePetImage(form, mood); // public/pets/ に画像があればそちらを使う
   return (
-    <svg viewBox="0 0 100 100" className={cls} style={size ? { width: size, height: size } : undefined}>
+    <svg viewBox="0 0 100 100" className={cls} style={size ? { width: size, height: size } : undefined} onClick={onClick}>
       {imgUrl ? (
         <image href={imgUrl} x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMax meet" />
       ) : form === "egg" ? (
